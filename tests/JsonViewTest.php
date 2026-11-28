@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
+use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\View\JsonView;
@@ -13,10 +14,10 @@ final class JsonViewTest extends TestCase
 {
     public function testRendersUrlAndResultsAsOneLine(): void
     {
-        $output = (new JsonView())->render('https://example.com/a', [
+        $output = (new JsonView())->render(new AuditReport('https://example.com/a', [
             new Outcome(Status::Success, 'fine', 'Title'),
             new Outcome(Status::Error, 'missing', 'H1'),
-        ]);
+        ]));
 
         self::assertStringEndsWith(PHP_EOL, $output);
         self::assertSame(1, substr_count($output, PHP_EOL), 'One JSON object per line.');
@@ -31,9 +32,9 @@ final class JsonViewTest extends TestCase
 
     public function testKeepsCyrillicAndSlashesReadable(): void
     {
-        $output = (new JsonView())->render('https://example.com/a', [
+        $output = (new JsonView())->render(new AuditReport('https://example.com/a', [
             new Outcome(Status::Warning, 'Заголовок занадто короткий', 'Title'),
-        ]);
+        ]));
 
         self::assertStringContainsString('Заголовок занадто короткий', $output);
         self::assertStringContainsString('https://example.com/a', $output);
@@ -51,7 +52,7 @@ final class JsonViewTest extends TestCase
 
     public function testEmptyResultListIsAnEmptyArray(): void
     {
-        $output = (new JsonView())->render('https://example.com', []);
+        $output = (new JsonView())->render(new AuditReport('https://example.com', []));
 
         self::assertStringContainsString('"results":[]', $output);
     }

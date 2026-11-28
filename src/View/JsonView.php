@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\View;
 
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
+use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 
 /**
@@ -17,17 +18,17 @@ final class JsonView implements ViewInterface
     private const FLAGS = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
 
-    public function render(string $url, array $results): string
+    public function render(AuditReport $report): string
     {
         return $this->encode([
-            'url' => $url,
+            'url' => $report->url,
             'results' => array_map(
                 static fn (Outcome $result): array => [
                     'rule' => $result->ruleName,
                     'status' => $result->status->value,
                     'message' => $result->message,
                 ],
-                $results,
+                $report->results,
             ),
         ]);
     }

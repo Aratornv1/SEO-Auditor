@@ -91,11 +91,11 @@ final class Cli
         try {
             $htmlProvider = ($this->providerFactory)($options->maxSize);
             $analyzer = $this->analyzerFactory->create($htmlProvider, $options->withExtraRules);
-            $results = $analyzer->analyze($options->url);
+            $report = $analyzer->analyze($options->url);
 
-            fwrite($this->out, $view->render($options->url, $results));
+            fwrite($this->out, $view->render($report));
 
-            return $this->exitCodes->resolve($results, $options->strict);
+            return $this->exitCodes->resolve($report->results, $options->strict);
         } catch (FetchException $exception) {
             return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
         } catch (Throwable $exception) {
