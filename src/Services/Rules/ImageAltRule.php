@@ -6,7 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
 /**
@@ -31,16 +31,16 @@ final class ImageAltRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $total = XPathFunctions::count($xpath, '//img');
+        $total = XPathHelper::countNodes($xpath, '//img');
 
         if ($total === 0) {
             return Outcome::success('The page has no images');
         }
 
-        $missing = XPathFunctions::count($xpath, '//img[not(@alt)]');
+        $missing = XPathHelper::countNodes($xpath, '//img[not(@alt)]');
 
         if ($missing === 0) {
-            $decorative = XPathFunctions::count($xpath, '//img[normalize-space(@alt) = ""]');
+            $decorative = XPathHelper::countNodes($xpath, '//img[normalize-space(@alt) = ""]');
 
             return Outcome::success(sprintf(
                 'All images have an alt attribute (total: %d, decorative with an empty alt: %d)',

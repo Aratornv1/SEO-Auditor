@@ -28,7 +28,7 @@ final class SizeLimitValidator
     public function assertWithinLimit(string $url, int $bytes): void
     {
         if ($this->isExceeded($bytes)) {
-            throw $this->tooLarge($url);
+            throw $this->createTooLargeException($url);
         }
     }
 
@@ -36,7 +36,7 @@ final class SizeLimitValidator
      * For callers that cannot throw at the moment the limit is crossed
      * (a cURL callback) and have to report it afterwards.
      */
-    public function tooLarge(string $url): FetchException
+    public function createTooLargeException(string $url): FetchException
     {
         return new FetchException(sprintf(
             'The response from %s exceeds the size limit (%s MB)',

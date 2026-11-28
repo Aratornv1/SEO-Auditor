@@ -36,7 +36,7 @@ final class MetaDescriptionRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $descriptions = $this->meta->byName($xpath, 'description');
+        $descriptions = $this->meta->contentsByName($xpath, 'description');
 
         if ($descriptions === []) {
             return Outcome::warning('The meta description tag is missing');
@@ -59,7 +59,7 @@ final class MetaDescriptionRule implements RuleInterface
             ));
         }
 
-        return LengthCheck::outcome(
+        return LengthCheck::check(
             $filled[0],
             $this->minLength,
             $this->maxLength,

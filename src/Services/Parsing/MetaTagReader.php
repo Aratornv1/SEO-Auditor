@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Parsing;
 
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMElement;
 use DOMXPath;
 use InvalidArgumentException;
@@ -23,17 +23,17 @@ final class MetaTagReader
      *
      * @return list<string>
      */
-    public function byName(DOMXPath $xpath, string $name): array
+    public function contentsByName(DOMXPath $xpath, string $name): array
     {
         return $this->read($xpath, 'name', $name);
     }
 
     /**
-     * Same as byName() but for the "property" attribute (Open Graph).
+     * Same as contentsByName() but for the "property" attribute (Open Graph).
      *
      * @return list<string>
      */
-    public function byProperty(DOMXPath $xpath, string $property): array
+    public function contentsByProperty(DOMXPath $xpath, string $property): array
     {
         return $this->read($xpath, 'property', $property);
     }
@@ -49,7 +49,7 @@ final class MetaTagReader
             throw new InvalidArgumentException(sprintf('Unsupported meta key "%s".', $key));
         }
 
-        $query = sprintf("//meta[%s = '%s']", XPathFunctions::lower('@' . $attribute), $key);
+        $query = sprintf("//meta[%s = '%s']", XPathHelper::lowercaseExpression('@' . $attribute), $key);
 
         $nodes = $xpath->query($query);
         if ($nodes === false) {

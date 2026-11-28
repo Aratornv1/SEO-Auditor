@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Parsing;
 
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMAttr;
 use DOMXPath;
 
@@ -17,7 +17,7 @@ use DOMXPath;
  */
 final class InsecureResourceFinder
 {
-    private const PASSIVE = [
+    private const MEDIA_QUERIES = [
         '//img/@src',
         '//img/@srcset',
         '//source/@src',
@@ -30,11 +30,11 @@ final class InsecureResourceFinder
     /**
      * @return list<string>
      */
-    public function active(DOMXPath $xpath): array
+    public function findScriptsStylesAndFrames(DOMXPath $xpath): array
     {
         $stylesheet = sprintf(
             "//link[contains(concat(' ', normalize-space(%s), ' '), ' stylesheet ')]/@href",
-            XPathFunctions::lower('@rel'),
+            XPathHelper::lowercaseExpression('@rel'),
         );
 
         return $this->find($xpath, ['//script/@src', $stylesheet, '//iframe/@src', '//embed/@src', '//object/@data']);
@@ -43,9 +43,9 @@ final class InsecureResourceFinder
     /**
      * @return list<string>
      */
-    public function passive(DOMXPath $xpath): array
+    public function findImagesAndMedia(DOMXPath $xpath): array
     {
-        return $this->find($xpath, self::PASSIVE);
+        return $this->find($xpath, self::MEDIA_QUERIES);
     }
 
     /**
@@ -70,7 +70,7 @@ final class InsecureResourceFinder
                     continue;
                 }
 
-                foreach ($this->candidates($attribute) as $url) {
+                foreach ($this->extractUrls($attribute) as $url) {
                     if (preg_match('#^http://#i', $url) === 1) {
                         $urls[$url] = true;
                     }
@@ -87,7 +87,7 @@ final class InsecureResourceFinder
      *
      * @return list<string>
      */
-    private function candidates(DOMAttr $attribute): array
+    private function extractUrls(DOMAttr $attribute): array
     {
         $value = trim($attribute->value);
 

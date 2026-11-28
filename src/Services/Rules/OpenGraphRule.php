@@ -18,7 +18,7 @@ use DOMXPath;
  */
 final class OpenGraphRule implements RuleInterface
 {
-    private const REQUIRED = ['og:title', 'og:description', 'og:image'];
+    private const REQUIRED_TAGS = ['og:title', 'og:description', 'og:image'];
 
     private readonly MetaTagReader $meta;
 
@@ -37,8 +37,8 @@ final class OpenGraphRule implements RuleInterface
         $values = [];
         $missing = [];
 
-        foreach (self::REQUIRED as $property) {
-            $value = $this->firstFilled($this->meta->byProperty($xpath, $property));
+        foreach (self::REQUIRED_TAGS as $property) {
+            $value = $this->firstNonEmpty($this->meta->contentsByProperty($xpath, $property));
 
             if ($value === null) {
                 $missing[] = $property;
@@ -47,7 +47,7 @@ final class OpenGraphRule implements RuleInterface
             }
         }
 
-        if (count($missing) === count(self::REQUIRED)) {
+        if (count($missing) === count(self::REQUIRED_TAGS)) {
             return Outcome::warning('Open Graph is not set up (no og:title, og:description, og:image)');
         }
 
@@ -67,7 +67,7 @@ final class OpenGraphRule implements RuleInterface
     /**
      * @param list<string> $contents
      */
-    private function firstFilled(array $contents): ?string
+    private function firstNonEmpty(array $contents): ?string
     {
         foreach ($contents as $content) {
             $text = Text::normalize($content);

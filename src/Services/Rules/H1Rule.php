@@ -7,7 +7,7 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\Text;
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
@@ -77,6 +77,6 @@ final class H1Rule implements RuleInterface
             return $text;
         }
 
-        return Text::normalize(XPathFunctions::string($xpath, './/img/@alt', $heading));
+        return Text::normalize(XPathHelper::stringValue($xpath, './/img/@alt', $heading));
     }
 }

@@ -67,6 +67,6 @@ final class TitleRule implements RuleInterface
             ));
         }
 
-        return LengthCheck::outcome($filled[0], $this->minLength, $this->maxLength, 'Title');
+        return LengthCheck::check($filled[0], $this->minLength, $this->maxLength, 'Title');
     }
 }

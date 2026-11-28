@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use Aratornv1\SeoChecker\Services\XPathFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -58,6 +58,6 @@ final class XPathFactoryTest extends TestCase
     {
         $xpath = (new XPathFactory())->create("<html><head><title>bad \xFF\xFE bytes</title></head></html>");
 
-        self::assertStringContainsString('bad', XPathFunctions::string($xpath, '//head/title'));
+        self::assertStringContainsString('bad', XPathHelper::stringValue($xpath, '//head/title'));
     }
 }
