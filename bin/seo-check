@@ -47,7 +47,7 @@ $usage = static function (): string {
       -h, --help     Show this help
 
     Exit codes: 0 - no errors, 1 - at least one rule failed (or a warning with --strict),
-                2 - usage error or the page could not be downloaded
+                2 - usage error or the page could not be downloaded, 3 - unexpected internal error
 
     TXT;
 };

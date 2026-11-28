@@ -212,6 +212,36 @@ final class CliRunnerTest extends TestCase
         self::assertStringNotContainsString("\033[", $disabled);
     }
 
+    public function testUnexpectedErrorIsReportedOnStderrInTextMode(): void
+    {
+        [$code, $out, $err] = $this->runCli(['example.com'], null, $this->failingFactory());
+
+        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame('', $out);
+        self::assertSame('Unexpected error: boom' . PHP_EOL, $err);
+    }
+
+    public function testUnexpectedErrorIsAJsonLineInJsonMode(): void
+    {
+        [$code, $out, $err] = $this->runCli(['--format=json', 'example.com'], null, $this->failingFactory());
+
+        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame('', $err);
+        self::assertSame(
+            ['url' => 'https://example.com', 'error' => 'Unexpected error: boom'],
+            $this->decodeError($out),
+        );
+    }
+
+    /**
+     * @return \Closure(int): HtmlProviderInterface
+     */
+    private function failingFactory(): \Closure
+    {
+        // An Error, not an Exception: the catch-all must cover both.
+        return static fn (int $maxBytes): HtmlProviderInterface => throw new \Error('boom');
+    }
+
     /**
      * @param list<string> $args
      *

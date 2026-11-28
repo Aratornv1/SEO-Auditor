@@ -58,9 +58,11 @@ final class Analyzer
      */
     private function runRule(RuleInterface $rule, DOMXPath $xpath): Outcome
     {
-        $name = $rule->getName();
+        // Used in the report when getName() itself fails.
+        $name = $rule::class;
 
         try {
+            $name = $rule->getName();
             $outcome = $rule->check($xpath);
         } catch (Throwable $e) {
             $outcome = Outcome::error('The rule failed with an error: ' . $e->getMessage());
