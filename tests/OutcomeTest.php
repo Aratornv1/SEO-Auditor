@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Outcome;
-use Aratornv1\SeoChecker\Status;
+use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\Status;
 use PHPUnit\Framework\TestCase;
 
 final class OutcomeTest extends TestCase

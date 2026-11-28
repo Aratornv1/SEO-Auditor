@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Analyzer;
-use Aratornv1\SeoChecker\DefaultRules;
-use Aratornv1\SeoChecker\ExtraRules;
-use Aratornv1\SeoChecker\HtmlProviderInterface;
-use Aratornv1\SeoChecker\Result;
-use Aratornv1\SeoChecker\Status;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Status;
+use Aratornv1\SeoChecker\Services\Analyzer;
+use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
+use Aratornv1\SeoChecker\Services\Rules\ExtraRules;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aratornv1\SeoChecker\Services\Rules;
+
+use Aratornv1\SeoChecker\Interfaces\RuleInterface;
+
+/**
+ * The standard set of ten SEO rules.
+ *
+ * Keeping the list in one place lets the CLI and the tests share it, while
+ * the Analyzer itself still knows nothing about concrete rules. A custom
+ * audit can ignore this class and register any rules it likes.
+ */
+final class DefaultRules
+{
+    private function __construct()
+    {
+    }
+
+    /**
+     * @return list<RuleInterface>
+     */
+    public static function create(): array
+    {
+        return [
+            new TitleRule(),
+            new MetaDescriptionRule(),
+            new H1Rule(),
+            new HeadingHierarchyRule(),
+            new ImageAltRule(),
+            new CanonicalRule(),
+            new RobotsMetaRule(),
+            new ViewportRule(),
+            new OpenGraphRule(),
+            new HtmlLangRule(),
+        ];
+    }
+}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Support\Charset;
+use Aratornv1\SeoChecker\Services\Http\Charset;
 use PHPUnit\Framework\TestCase;
 
 final class CharsetTest extends TestCase

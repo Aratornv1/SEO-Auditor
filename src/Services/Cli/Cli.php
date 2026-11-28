@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aratornv1\SeoChecker\Services\Cli;
+
+use Aratornv1\SeoChecker\Exception\FetchException;
+use Aratornv1\SeoChecker\Exception\UsageException;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\CliOptions;
+use Aratornv1\SeoChecker\Models\ExitCode;
+use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\View\ViewFactory;
+use Closure;
+
+/**
+ * Coordinates one command line run. Parsing, auditing, rendering and choosing
+ * the exit code are each delegated to their own class.
+ *
+ * It never calls exit() and writes only to the streams it is given, so tests can
+ * run it in-process with a stub HTML provider and in-memory streams.
+ */
+final class Cli
+{
+    /** @var Closure(int): HtmlProviderInterface builds the HTML source for a size limit in bytes */
+    private readonly Closure $providerFactory;
+
+    /** @var resource */
+    private $out;
+
+    /** @var resource */
+    private $err;
+
+    /**
+     * @param string                                   $usage           help text, defined in bin/seo-check
+     * @param Closure(int): HtmlProviderInterface|null $providerFactory receives the --max-size limit in bytes
+     * @param resource|null                            $out             report stream, STDOUT by default
+     * @param resource|null                            $err             error stream, STDERR by default
+     * @param bool                                     $colorAllowed    false when not a terminal or NO_COLOR is set
+     */
+    public function __construct(
+        private readonly string $usage,
+        ?Closure $providerFactory = null,
+        $out = null,
+        $err = null,
+        private readonly bool $colorAllowed = false,
+        private readonly ArgumentParser $parser = new ArgumentParser(),
+        private readonly AnalyzerFactory $analyzerFactory = new AnalyzerFactory(),
+        private readonly ViewFactory $viewFactory = new ViewFactory(),
+        private readonly ExitCodeResolver $exitCodes = new ExitCodeResolver(),
+    ) {
+        $this->providerFactory = $providerFactory
+            ?? static fn (int $maxBytes): HtmlProviderInterface => new PageFetcher(maxBytes: $maxBytes);
+        $this->out = $out ?? STDOUT;
+        $this->err = $err ?? STDERR;
+    }
+
+    /**
+     * @param list<string> $args command line arguments without the script name
+     *
+     * @return int one of the ExitCode constants
+     */
+    public function run(array $args): int
+    {
+        try {
+            $options = $this->parser->parse($args);
+        } catch (UsageException $e) {
+            return $this->reportUsageError($e);
+        }
+
+        if ($options->help) {
+            fwrite($this->out, $this->usage);
+
+            return ExitCode::OK;
+        }
+
+        return $this->audit($options);
+    }
+
+    private function audit(CliOptions $options): int
+    {
+        $htmlProvider = ($this->providerFactory)($options->maxBytes);
+        $analyzer = $this->analyzerFactory->create($htmlProvider, $options->extraRules);
+        $view = $this->viewFactory->create($options, $this->colorAllowed);
+
+        try {
+            $results = $analyzer->analyze($options->url);
+        } catch (FetchException $e) {
+            // In JSON mode stdout stays machine-readable, so the error is a JSON line there too.
+            fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $e->getMessage()));
+
+            return ExitCode::USAGE;
+        }
+
+        fwrite($this->out, $view->render($options->url, $results));
+
+        return $this->exitCodes->resolve($results, $options->strict);
+    }
+
+    private function reportUsageError(UsageException $e): int
+    {
+        if ($e->getMessage() !== '') {
+            fwrite($this->err, $e->getMessage() . PHP_EOL);
+        }
+        if ($e->showUsage) {
+            fwrite($this->out, $this->usage);
+        }
+
+        return ExitCode::USAGE;
+    }
+}

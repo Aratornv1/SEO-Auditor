@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Support\HttpHeaders;
+use Aratornv1\SeoChecker\Services\Http\HttpHeaders;
 use PHPUnit\Framework\TestCase;
 
 final class HttpHeadersTest extends TestCase

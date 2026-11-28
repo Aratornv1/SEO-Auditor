@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Rules;
 
-use Aratornv1\SeoChecker\Rules\ImageAltRule;
+use Aratornv1\SeoChecker\Services\Rules\ImageAltRule;
 use Aratornv1\SeoChecker\Tests\Support\RunsRules;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
