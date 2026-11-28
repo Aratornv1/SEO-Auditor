@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Cli\Cli;
-use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
 // Locate the Composer autoloader: either this package is the root project,
@@ -31,7 +31,7 @@ if (!class_exists(Analyzer::class)) {
 // A closure rather than a named function: PSR-12 does not allow a file to both
 // declare symbols and run code.
 $usage = static function (): string {
-    $default = PageFetcher::DEFAULT_MAX_BYTES / 1048576;
+    $default = AbstractPageFetcher::DEFAULT_MAX_BYTES / 1048576;
     $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
 
     return <<<TXT

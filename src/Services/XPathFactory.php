@@ -13,7 +13,7 @@ use DOMXPath;
 final class XPathFactory
 {
     /**
-     * @param string $html page markup, expected to be UTF-8 (PageFetcher guarantees it)
+     * @param string $html page markup, expected to be UTF-8 (the page fetchers guarantee it)
      */
     public function create(string $html): DOMXPath
     {

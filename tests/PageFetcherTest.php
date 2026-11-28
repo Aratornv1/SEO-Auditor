@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
-use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
+use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
+use Aratornv1\SeoChecker\Services\Http\StreamPageFetcher;
 use Aratornv1\SeoChecker\Services\XPathFactory;
 use Aratornv1\SeoChecker\Tests\Support\LocalServer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,18 +45,18 @@ final class PageFetcherTest extends TestCase
     }
 
     #[DataProvider('transportProvider')]
-    public function testFetchesHtml(bool $preferCurl): void
+    public function testFetchesHtml(bool $useCurl): void
     {
-        $html = $this->fetcher($preferCurl)->fetch(self::$server->url('/ok'));
+        $html = $this->fetcher($useCurl)->fetch(self::$server->url('/ok'));
 
         self::assertStringContainsString('<title>Fixture page</title>', $html);
         self::assertStringContainsString('Привіт', $html);
     }
 
     #[DataProvider('transportProvider')]
-    public function testFollowsRedirects(bool $preferCurl): void
+    public function testFollowsRedirects(bool $useCurl): void
     {
-        $html = $this->fetcher($preferCurl)->fetch(self::$server->url('/redirect'));
+        $html = $this->fetcher($useCurl)->fetch(self::$server->url('/redirect'));
 
         self::assertStringContainsString('Fixture page', $html);
     }
@@ -72,64 +74,64 @@ final class PageFetcherTest extends TestCase
     }
 
     #[DataProvider('transportProvider')]
-    public function testToleratesMissingContentType(bool $preferCurl): void
+    public function testToleratesMissingContentType(bool $useCurl): void
     {
-        $html = $this->fetcher($preferCurl)->fetch(self::$server->url('/no-content-type'));
+        $html = $this->fetcher($useCurl)->fetch(self::$server->url('/no-content-type'));
 
         self::assertStringContainsString('No content type', $html);
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsHttpErrorStatus(bool $preferCurl): void
+    public function testRejectsHttpErrorStatus(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('404');
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url('/missing'));
+        $this->fetcher($useCurl)->fetch(self::$server->url('/missing'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsServerError(bool $preferCurl): void
+    public function testRejectsServerError(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('500');
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url('/error'));
+        $this->fetcher($useCurl)->fetch(self::$server->url('/error'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsNonHtmlContentType(bool $preferCurl): void
+    public function testRejectsNonHtmlContentType(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('application/json');
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url('/json'));
+        $this->fetcher($useCurl)->fetch(self::$server->url('/json'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsEmptyBody(bool $preferCurl): void
+    public function testRejectsEmptyBody(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('Empty response');
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url('/empty'));
+        $this->fetcher($useCurl)->fetch(self::$server->url('/empty'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsOversizedResponse(bool $preferCurl): void
+    public function testRejectsOversizedResponse(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('size limit');
 
-        $this->fetcher($preferCurl, maxBytes: 5_000)->fetch(self::$server->url('/big'));
+        $this->fetcher($useCurl, maxBytes: 5_000)->fetch(self::$server->url('/big'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testRejectsRedirectLoop(bool $preferCurl): void
+    public function testRejectsRedirectLoop(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url('/redirect-loop'));
+        $this->fetcher($useCurl)->fetch(self::$server->url('/redirect-loop'));
     }
 
     public function testDoesNotFollowRedirectToLocalFile(): void
@@ -144,13 +146,13 @@ final class PageFetcherTest extends TestCase
     }
 
     #[DataProvider('transportProvider')]
-    public function testUnreachableHostFails(bool $preferCurl): void
+    public function testUnreachableHostFails(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('Could not');
 
         // Port 1 is reserved and nothing listens there.
-        $this->fetcher($preferCurl, timeout: 2)->fetch('http://127.0.0.1:1/');
+        $this->fetcher($useCurl, timeout: 2)->fetch('http://127.0.0.1:1/');
     }
 
     /**
@@ -170,22 +172,22 @@ final class PageFetcherTest extends TestCase
     {
         $this->expectException(FetchException::class);
 
-        (new PageFetcher())->fetch($url);
+        (new StreamPageFetcher())->fetch($url);
     }
 
     #[DataProvider('transportProvider')]
-    public function testConvertsWindows1251ToUtf8ByHttpHeader(bool $preferCurl): void
+    public function testConvertsWindows1251ToUtf8ByHttpHeader(bool $useCurl): void
     {
-        $html = $this->fetcher($preferCurl)->fetch(self::$server->url('/cp1251-header'));
+        $html = $this->fetcher($useCurl)->fetch(self::$server->url('/cp1251-header'));
 
         self::assertStringContainsString('Привіт, світе — тестова сторінка', $html);
         self::assertTrue(mb_check_encoding($html, 'UTF-8'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testConvertsWindows1251ToUtf8ByMetaTag(bool $preferCurl): void
+    public function testConvertsWindows1251ToUtf8ByMetaTag(bool $useCurl): void
     {
-        $html = $this->fetcher($preferCurl)->fetch(self::$server->url('/cp1251-meta'));
+        $html = $this->fetcher($useCurl)->fetch(self::$server->url('/cp1251-meta'));
 
         self::assertStringContainsString('Привіт, світе — тестова сторінка', $html);
 
@@ -201,38 +203,38 @@ final class PageFetcherTest extends TestCase
      */
     public static function nonPageProvider(): iterable
     {
-        foreach (self::transportProvider() as $transport => [$preferCurl]) {
-            yield "svg via $transport" => [$preferCurl, '/svg', 'image/svg+xml'];
-            yield "rss feed via $transport" => [$preferCurl, '/rss', 'application/rss+xml'];
+        foreach (self::transportProvider() as $transport => [$useCurl]) {
+            yield "svg via $transport" => [$useCurl, '/svg', 'image/svg+xml'];
+            yield "rss feed via $transport" => [$useCurl, '/rss', 'application/rss+xml'];
         }
     }
 
     #[DataProvider('nonPageProvider')]
-    public function testRejectsNonPageXmlTypes(bool $preferCurl, string $path, string $contentType): void
+    public function testRejectsNonPageXmlTypes(bool $useCurl, string $path, string $contentType): void
     {
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage($contentType);
 
-        $this->fetcher($preferCurl)->fetch(self::$server->url($path));
+        $this->fetcher($useCurl)->fetch(self::$server->url($path));
     }
 
     // Keep the slowest tests last: the single-threaded server stays busy
     // for a moment after the client gives up.
     #[DataProvider('transportProvider')]
-    public function testTimesOutOnSlowServer(bool $preferCurl): void
+    public function testTimesOutOnSlowServer(bool $useCurl): void
     {
         $this->expectException(FetchException::class);
 
-        $this->fetcher($preferCurl, timeout: 1)->fetch(self::$server->url('/slow'));
+        $this->fetcher($useCurl, timeout: 1)->fetch(self::$server->url('/slow'));
     }
 
     #[DataProvider('transportProvider')]
-    public function testTotalDeadlineAppliesToSlowDrippingResponse(bool $preferCurl): void
+    public function testTotalDeadlineAppliesToSlowDrippingResponse(bool $useCurl): void
     {
         $started = microtime(true);
 
         try {
-            $this->fetcher($preferCurl, timeout: 2)->fetch(self::$server->url('/drip'));
+            $this->fetcher($useCurl, timeout: 2)->fetch(self::$server->url('/drip'));
             self::fail('A response that drips for ~6 seconds must hit the 2 second total limit.');
         } catch (FetchException) {
             // Expected: the limit is total, not per read.
@@ -242,8 +244,10 @@ final class PageFetcherTest extends TestCase
         self::assertLessThan(4.5, microtime(true) - $started);
     }
 
-    private function fetcher(bool $preferCurl, int $timeout = 5, int $maxBytes = 5_000_000): PageFetcher
+    private function fetcher(bool $useCurl, int $timeout = 5, int $maxBytes = 5_000_000): AbstractPageFetcher
     {
-        return new PageFetcher(timeoutSeconds: $timeout, maxBytes: $maxBytes, preferCurl: $preferCurl);
+        return $useCurl
+            ? new CurlPageFetcher(timeoutSeconds: $timeout, maxBytes: $maxBytes)
+            : new StreamPageFetcher(timeoutSeconds: $timeout, maxBytes: $maxBytes);
     }
 }

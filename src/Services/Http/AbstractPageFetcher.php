@@ -14,11 +14,13 @@ use Aratornv1\SeoChecker\Validation\UrlValidator;
  * Provides page HTML from the web as UTF-8: validates the address, requests
  * it through a transport, validates the response and converts its charset.
  *
- * Uses cURL when the extension is available and falls back to PHP streams
- * otherwise. Both transports go through the same validation, so callers get
- * identical behaviour and a FetchException for every failure.
+ * This is the creator of the Factory Method pattern. The download algorithm
+ * lives here, and a subclass decides which TransportInterface it uses by
+ * implementing createTransport(). Every transport goes through the same
+ * validation, so callers get identical behaviour and a FetchException for
+ * every failure.
  */
-final class PageFetcher implements HtmlProviderInterface
+abstract class AbstractPageFetcher implements HtmlProviderInterface
 {
     /**
      * Default response size limit: 2 MiB. Real pages are well below this
@@ -29,26 +31,29 @@ final class PageFetcher implements HtmlProviderInterface
     public const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
 
     /**
-     * @param int              $timeoutSeconds total time allowed for one request (both transports)
+     * @param int              $timeoutSeconds total time allowed for one request
      * @param int              $maxBytes       responses larger than this are rejected
      * @param non-empty-string $userAgent      sent with every request
-     * @param bool             $preferCurl     set to false to force the streams transport
      */
     public function __construct(
         private readonly int $timeoutSeconds = 10,
         private readonly int $maxBytes = self::DEFAULT_MAX_BYTES,
         private readonly string $userAgent = 'seo-checker/1.0 (+https://github.com/Aratornv1/SEO-Auditor)',
-        private readonly bool $preferCurl = true,
         private readonly UrlValidator $urlValidator = new UrlValidator(),
         private readonly ResponseValidator $responseValidator = new ResponseValidator(),
     ) {
     }
 
-    public function fetch(string $url): string
+    final public function fetch(string $url): string
     {
         $this->urlValidator->assertValid($url);
 
-        $response = $this->createTransport()->request($url);
+        $transport = $this->createTransport(
+            $this->timeoutSeconds,
+            $this->userAgent,
+            new SizeLimitValidator($this->maxBytes),
+        );
+        $response = $transport->request($url);
 
         $this->responseValidator->assertValid($url, $response);
 
@@ -56,12 +61,14 @@ final class PageFetcher implements HtmlProviderInterface
         return Charset::toUtf8($response->body, $response->contentType);
     }
 
-    private function createTransport(): TransportInterface
-    {
-        $sizeLimit = new SizeLimitValidator($this->maxBytes);
-
-        return $this->preferCurl && extension_loaded('curl')
-            ? new CurlTransport($this->timeoutSeconds, $this->userAgent, $sizeLimit)
-            : new StreamTransport($this->timeoutSeconds, $this->userAgent, $sizeLimit);
-    }
+    /**
+     * The factory method.
+     *
+     * @param non-empty-string $userAgent
+     */
+    abstract protected function createTransport(
+        int $timeoutSeconds,
+        string $userAgent,
+        SizeLimitValidator $sizeLimit,
+    ): TransportInterface;
 }

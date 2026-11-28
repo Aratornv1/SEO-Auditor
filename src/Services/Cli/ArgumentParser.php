@@ -6,7 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Models\CliOptions;
-use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
 /**
@@ -27,7 +27,7 @@ final class ArgumentParser
     public function parse(array $args): CliOptions
     {
         $url = null;
-        $maxBytes = PageFetcher::DEFAULT_MAX_BYTES;
+        $maxBytes = AbstractPageFetcher::DEFAULT_MAX_BYTES;
         $format = 'text';
         $strict = false;
         $extraRules = false;
