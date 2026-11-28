@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\View;
 
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
+use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\ResultSummary;
@@ -42,15 +43,15 @@ final class ConsoleView implements ViewInterface
     ) {
     }
 
-    public function render(string $url, array $results): string
+    public function render(AuditReport $report): string
     {
         $lines = [
             '',
-            'SEO audit: ' . $url,
+            'SEO audit: ' . $report->url,
             '',
-            ...$this->resultLines($results),
+            ...$this->resultLines($report->results),
             '',
-            $this->summaryLine($results),
+            $this->summaryLine($report->results),
             '',
         ];
 
@@ -97,11 +98,11 @@ final class ConsoleView implements ViewInterface
 
         return sprintf(
             'Summary: %d %s · %d %s · %d %s',
-            $counts[Status::Success->value],
+            $counts->success,
             $this->summaryLabel(Status::Success),
-            $counts[Status::Warning->value],
+            $counts->warning,
             $this->summaryLabel(Status::Warning),
-            $counts[Status::Error->value],
+            $counts->error,
             $this->summaryLabel(Status::Error),
         );
     }

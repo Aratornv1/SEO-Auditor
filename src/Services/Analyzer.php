@@ -7,6 +7,7 @@ namespace Aratornv1\SeoChecker\Services;
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
+use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use DOMXPath;
 use Throwable;
@@ -36,11 +37,9 @@ final class Analyzer
     }
 
     /**
-     * @return list<Outcome> named outcomes in the order the rules were registered
-     *
      * @throws FetchException when the page cannot be downloaded
      */
-    public function analyze(string $url): array
+    public function analyze(string $url): AuditReport
     {
         $xpath = $this->xpathFactory->create($this->htmlProvider->fetch($url));
 
@@ -49,7 +48,7 @@ final class Analyzer
             $results[] = $this->runRule($rule, $xpath);
         }
 
-        return $results;
+        return new AuditReport($url, $results);
     }
 
     /**

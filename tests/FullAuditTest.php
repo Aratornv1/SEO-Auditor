@@ -93,6 +93,6 @@ final class FullAuditTest extends TestCase
             $analyzer->addRule($rule);
         }
 
-        return $analyzer->analyze('https://example.com');
+        return $analyzer->analyze('https://example.com')->results;
     }
 }

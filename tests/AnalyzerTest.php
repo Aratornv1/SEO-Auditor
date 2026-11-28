@@ -23,8 +23,10 @@ final class AnalyzerTest extends TestCase
             ->addRule($this->rule('Second', Status::Warning, 'hmm'))
             ->addRule($this->rule('Third', Status::Error, 'bad'));
 
-        $results = $analyzer->analyze('https://example.com');
+        $report = $analyzer->analyze('https://example.com');
+        $results = $report->results;
 
+        self::assertSame('https://example.com', $report->url);
         self::assertCount(3, $results);
         self::assertSame(['First', 'Second', 'Third'], array_map(static fn ($r) => $r->ruleName, $results));
         self::assertSame(Status::Success, $results[0]->status);
@@ -49,7 +51,7 @@ final class AnalyzerTest extends TestCase
 
         $results = (new Analyzer($this->providerReturning('<html><head><title>Hello</title></head></html>')))
             ->addRule($rule)
-            ->analyze('https://example.com');
+            ->analyze('https://example.com')->results;
 
         self::assertSame('Hello', $results[0]->message);
     }
@@ -71,7 +73,7 @@ final class AnalyzerTest extends TestCase
         $results = (new Analyzer($this->providerReturning('<html></html>')))
             ->addRule($broken)
             ->addRule($this->rule('Healthy', Status::Success, 'ok'))
-            ->analyze('https://example.com');
+            ->analyze('https://example.com')->results;
 
         self::assertSame(Status::Error, $results[0]->status);
         self::assertStringContainsString('boom', $results[0]->message);
@@ -96,7 +98,7 @@ final class AnalyzerTest extends TestCase
         $results = (new Analyzer($this->providerReturning('<html></html>')))
             ->addRule($nameless)
             ->addRule($this->rule('Healthy', Status::Success, 'ok'))
-            ->analyze('https://example.com');
+            ->analyze('https://example.com')->results;
 
         self::assertSame($nameless::class, $results[0]->ruleName);
         self::assertSame(Status::Error, $results[0]->status);
@@ -122,7 +124,7 @@ final class AnalyzerTest extends TestCase
         $results = (new Analyzer($this->providerReturning('<html></html>')))
             ->addRule($wrong)
             ->addRule($this->rule('Healthy', Status::Success, 'ok'))
-            ->analyze('https://example.com');
+            ->analyze('https://example.com')->results;
 
         self::assertSame(Status::Error, $results[0]->status);
         self::assertSame(Status::Success, $results[1]->status);

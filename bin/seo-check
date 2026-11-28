@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Cli\Cli;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
@@ -31,7 +32,7 @@ if (!class_exists(Analyzer::class)) {
 // A closure rather than a named function: PSR-12 does not allow a file to both
 // declare symbols and run code.
 $usage = static function (): string {
-    $default = AbstractPageFetcher::DEFAULT_MAX_BYTES / 1048576;
+    $default = (new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES))->megabytes();
     $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
 
     return <<<TXT

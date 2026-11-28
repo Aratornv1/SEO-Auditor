@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
 use Aratornv1\SeoChecker\Services\Http\StreamPageFetcher;
@@ -247,7 +248,7 @@ final class PageFetcherTest extends TestCase
     private function fetcher(bool $useCurl, int $timeout = 5, int $maxBytes = 5_000_000): AbstractPageFetcher
     {
         return $useCurl
-            ? new CurlPageFetcher(timeoutSeconds: $timeout, maxBytes: $maxBytes)
-            : new StreamPageFetcher(timeoutSeconds: $timeout, maxBytes: $maxBytes);
+            ? new CurlPageFetcher(timeoutSeconds: $timeout, maxSize: new ByteSize($maxBytes))
+            : new StreamPageFetcher(timeoutSeconds: $timeout, maxSize: new ByteSize($maxBytes));
     }
 }
