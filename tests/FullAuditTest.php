@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
@@ -71,7 +71,7 @@ final class FullAuditTest extends TestCase
     }
 
     /**
-     * @return list<Result>
+     * @return list<Outcome>
      */
     private function audit(string $fixture): array
     {

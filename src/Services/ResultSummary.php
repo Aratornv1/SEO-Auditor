@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services;
 
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 
 /**
@@ -13,7 +13,7 @@ use Aratornv1\SeoChecker\Models\Status;
 final class ResultSummary
 {
     /**
-     * @param list<Result> $results
+     * @param list<Outcome> $results
      *
      * @return array<string, int> keyed by the Status value; statuses without results are 0
      */

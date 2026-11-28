@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\View;
 
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\ResultSummary;
 
@@ -64,7 +64,7 @@ final class ConsoleView implements ViewInterface
     }
 
     /**
-     * @param list<Result> $results
+     * @param list<Outcome> $results
      *
      * @return list<string>
      */
@@ -89,7 +89,7 @@ final class ConsoleView implements ViewInterface
     }
 
     /**
-     * @param list<Result> $results
+     * @param list<Outcome> $results
      */
     private function summaryLine(array $results): string
     {

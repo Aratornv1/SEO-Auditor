@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Services\Cli;
 
 use Aratornv1\SeoChecker\Models\ExitCode;
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 
 /**
@@ -14,7 +14,7 @@ use Aratornv1\SeoChecker\Models\Status;
 final class ExitCodeResolver
 {
     /**
-     * @param list<Result> $results
+     * @param list<Outcome> $results
      * @param bool         $strict  when true, warnings also count as issues
      */
     public function resolve(array $results, bool $strict): int
