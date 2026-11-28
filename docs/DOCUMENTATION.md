@@ -101,7 +101,7 @@ Every class has a single responsibility, and each folder is one layer:
 bin/seo-check        entry point: autoloader, terminal setup, help text
 src/
 ├── Interfaces/      all contracts: RuleInterface, HtmlProviderInterface, TransportInterface, ViewInterface
-├── Models/          data objects: Result, Outcome, Status, CliOptions, HttpResponse, ExitCode
+├── Models/          data objects: Outcome, Status, CliOptions, HttpResponse, ExitCode
 ├── Exception/       FetchException, UsageException
 ├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, OptionValidator
 ├── View/            all rendering: ConsoleView (terminal), JsonView (--format=json), ViewFactory
@@ -119,7 +119,7 @@ src/
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
 - `PageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`.
-- `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` adds the rule name and turns it into a `Result`.
+- `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
 - `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).
 - A failure in one rule (an exception or a wrong return type) is turned into a result with the `error` status, and the remaining rules keep running.

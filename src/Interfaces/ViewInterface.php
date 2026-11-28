@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Interfaces;
 
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 
 /**
  * Responsible only for presenting the outcome of an audit. New output formats
@@ -13,7 +13,7 @@ use Aratornv1\SeoChecker\Models\Result;
 interface ViewInterface
 {
     /**
-     * @param list<Result> $results
+     * @param list<Outcome> $results
      */
     public function render(string $url, array $results): string;
 

@@ -21,4 +21,16 @@ final class OutcomeTest extends TestCase
     {
         self::assertSame('Tag is missing', Outcome::error('Tag is missing')->message);
     }
+
+    public function testWithRuleNameReturnsANamedCopy(): void
+    {
+        $outcome = Outcome::warning('Tag is missing');
+
+        $named = $outcome->withRuleName('Title');
+
+        self::assertSame('Title', $named->ruleName);
+        self::assertSame(Status::Warning, $named->status);
+        self::assertSame('Tag is missing', $named->message);
+        self::assertSame('', $outcome->ruleName, 'The original outcome must stay unchanged.');
+    }
 }

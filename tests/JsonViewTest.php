@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\View\JsonView;
 use PHPUnit\Framework\TestCase;
@@ -14,8 +14,8 @@ final class JsonViewTest extends TestCase
     public function testRendersUrlAndResultsAsOneLine(): void
     {
         $output = (new JsonView())->render('https://example.com/a', [
-            new Result('Title', Status::Success, 'fine'),
-            new Result('H1', Status::Error, 'missing'),
+            new Outcome(Status::Success, 'fine', 'Title'),
+            new Outcome(Status::Error, 'missing', 'H1'),
         ]);
 
         self::assertStringEndsWith(PHP_EOL, $output);
@@ -32,7 +32,7 @@ final class JsonViewTest extends TestCase
     public function testKeepsCyrillicAndSlashesReadable(): void
     {
         $output = (new JsonView())->render('https://example.com/a', [
-            new Result('Title', Status::Warning, 'Заголовок занадто короткий'),
+            new Outcome(Status::Warning, 'Заголовок занадто короткий', 'Title'),
         ]);
 
         self::assertStringContainsString('Заголовок занадто короткий', $output);

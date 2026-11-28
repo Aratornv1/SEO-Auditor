@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\View\ConsoleView;
 use PHPUnit\Framework\TestCase;
@@ -14,9 +14,9 @@ final class ConsoleViewTest extends TestCase
     public function testRendersPlainLabelsAndSummary(): void
     {
         $output = (new ConsoleView(useEmoji: false))->render('https://example.com', [
-            new Result('Title', Status::Success, 'fine'),
-            new Result('H1', Status::Error, 'missing'),
-            new Result('Meta description', Status::Warning, 'short'),
+            new Outcome(Status::Success, 'fine', 'Title'),
+            new Outcome(Status::Error, 'missing', 'H1'),
+            new Outcome(Status::Warning, 'short', 'Meta description'),
         ]);
 
         self::assertStringContainsString('https://example.com', $output);
@@ -29,7 +29,7 @@ final class ConsoleViewTest extends TestCase
     public function testRendersEmoji(): void
     {
         $output = (new ConsoleView(useEmoji: true))->render('https://example.com', [
-            new Result('Title', Status::Success, 'fine'),
+            new Outcome(Status::Success, 'fine', 'Title'),
         ]);
 
         self::assertStringContainsString('✅', $output);
@@ -37,7 +37,7 @@ final class ConsoleViewTest extends TestCase
 
     public function testColorsAreOptIn(): void
     {
-        $results = [new Result('Title', Status::Error, 'missing')];
+        $results = [new Outcome(Status::Error, 'missing', 'Title')];
 
         self::assertStringNotContainsString("\033[", (new ConsoleView(false, false))->render('u', $results));
         self::assertStringContainsString("\033[31m", (new ConsoleView(false, true))->render('u', $results));

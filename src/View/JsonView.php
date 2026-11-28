@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\View;
 
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
-use Aratornv1\SeoChecker\Models\Result;
+use Aratornv1\SeoChecker\Models\Outcome;
 
 /**
  * Renders results as one JSON object for scripts and CI:
@@ -22,7 +22,7 @@ final class JsonView implements ViewInterface
         return $this->encode([
             'url' => $url,
             'results' => array_map(
-                static fn (Result $result): array => [
+                static fn (Outcome $result): array => [
                     'rule' => $result->ruleName,
                     'status' => $result->status->value,
                     'message' => $result->message,
