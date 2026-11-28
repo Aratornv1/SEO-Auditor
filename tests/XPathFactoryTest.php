@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Support\XPathFunctions;
-use Aratornv1\SeoChecker\XPathFactory;
+use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\XPathFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

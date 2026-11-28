@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\Text;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

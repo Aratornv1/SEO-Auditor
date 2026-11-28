@@ -3,8 +3,10 @@
 
 declare(strict_types=1);
 
-use Aratornv1\SeoChecker\Analyzer;
-use Aratornv1\SeoChecker\Cli;
+use Aratornv1\SeoChecker\Services\Analyzer;
+use Aratornv1\SeoChecker\Services\Cli\Cli;
+use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Validation\OptionValidator;
 
 // Locate the Composer autoloader: either this package is the root project,
 // or it is installed as a dependency inside another project's vendor/.
@@ -22,9 +24,33 @@ foreach ($autoloadCandidates as $autoload) {
 
 if (!class_exists(Analyzer::class)) {
     fwrite(STDERR, "Composer autoloader not found. Run `composer install` first." . PHP_EOL);
-    // A literal code: without the autoloader the Cli class (and its constants) cannot be loaded.
+    // A literal code: without the autoloader the ExitCode class cannot be loaded.
     exit(2);
 }
+
+// A closure rather than a named function: PSR-12 does not allow a file to both
+// declare symbols and run code.
+$usage = static function (): string {
+    $default = PageFetcher::DEFAULT_MAX_BYTES / 1048576;
+    $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
+
+    return <<<TXT
+    Usage: seo-check [options] <url>
+
+    Options:
+      --max-size=N   Reject pages larger than N megabytes (default: {$default}, max: {$ceiling})
+      --format=F     Output format: text (default) or json
+      --strict       Treat warnings as failures (exit code 1)
+      --extra-rules  Also run the optional rules: mixed content, word count
+      --no-emoji     Use plain-text markers ([ OK ] [WARN] [FAIL]) instead of emoji
+      --no-color     Disable ANSI colors
+      -h, --help     Show this help
+
+    Exit codes: 0 - no errors, 1 - at least one rule failed (or a warning with --strict),
+                2 - usage error or the page could not be downloaded
+
+    TXT;
+};
 
 // --- Terminal setup ----------------------------------------------------------
 $isTty = function_exists('stream_isatty') && stream_isatty(STDOUT);
@@ -43,4 +69,4 @@ if (PHP_OS_FAMILY === 'Windows' && $isTty) {
 $colorAllowed = $isTty && getenv('NO_COLOR') === false;
 
 // $argv exists in the CLI SAPI; the fallback only keeps static analysis happy elsewhere.
-exit((new Cli(colorAllowed: $colorAllowed))->run(array_slice($argv ?? [], 1)));
+exit((new Cli($usage(), colorAllowed: $colorAllowed))->run(array_slice($argv ?? [], 1)));

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Status;
-use Aratornv1\SeoChecker\Support\LengthCheck;
+use Aratornv1\SeoChecker\Models\Status;
+use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

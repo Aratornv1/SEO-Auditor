@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Support\MetaTagReader;
-use Aratornv1\SeoChecker\XPathFactory;
+use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
+use Aratornv1\SeoChecker\Services\XPathFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests\Support;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
-use Aratornv1\SeoChecker\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 
 /**
  * Serves the given pages and fails with FetchException for every other URL.

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
-use Aratornv1\SeoChecker\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\XPathFactory;
 use Aratornv1\SeoChecker\Tests\Support\LocalServer;
-use Aratornv1\SeoChecker\XPathFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

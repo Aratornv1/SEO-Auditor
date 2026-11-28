@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests\Support;
 
-use Aratornv1\SeoChecker\Outcome;
-use Aratornv1\SeoChecker\RuleInterface;
-use Aratornv1\SeoChecker\XPathFactory;
+use Aratornv1\SeoChecker\Interfaces\RuleInterface;
+use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Services\XPathFactory;
 
 /**
  * Helper for rule tests: runs a rule against an HTML string.

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Cli;
-use Aratornv1\SeoChecker\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\ExitCode;
+use Aratornv1\SeoChecker\Services\Cli\Cli;
 use Aratornv1\SeoChecker\Tests\Support\StubHtmlProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -16,20 +17,22 @@ use PHPUnit\Framework\TestCase;
  */
 final class CliRunnerTest extends TestCase
 {
+    // The real help text lives in bin/seo-check and is checked by CliTest.
+    private const USAGE = 'Usage: seo-check (test stub)';
+
     public function testHelpPrintsUsageAndSucceeds(): void
     {
         [$code, $out] = $this->runCli(['--help']);
 
-        self::assertSame(Cli::EXIT_OK, $code);
-        self::assertStringContainsString('--max-size', $out);
-        self::assertStringContainsString('max: ' . Cli::MAX_SIZE_CEILING_MB, $out);
+        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(self::USAGE, $out);
     }
 
     public function testNoUrlPrintsUsageAndFails(): void
     {
         [$code, $out] = $this->runCli([]);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertStringContainsString('Usage: seo-check', $out);
     }
 
@@ -37,7 +40,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['--bogus', 'example.com']);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertStringContainsString('Unknown option: --bogus', $err);
         self::assertStringContainsString('Usage: seo-check', $out);
     }
@@ -48,7 +51,7 @@ final class CliRunnerTest extends TestCase
 
         [$code] = $this->runCli(['--no-emoji', 'example.com'], $provider);
 
-        self::assertSame(Cli::EXIT_OK, $code);
+        self::assertSame(ExitCode::OK, $code);
         self::assertSame(['https://example.com'], $provider->requested);
     }
 
@@ -73,7 +76,7 @@ final class CliRunnerTest extends TestCase
 
         [$code, $out] = $this->runCli(['--no-emoji', 'example.com'], $provider);
 
-        self::assertSame(Cli::EXIT_ISSUES, $code);
+        self::assertSame(ExitCode::ISSUES, $code);
         self::assertStringContainsString('[FAIL]', $out);
     }
 
@@ -85,8 +88,8 @@ final class CliRunnerTest extends TestCase
         [$normal] = $this->runCli(['example.com'], $this->provider(['https://example.com' => $page]));
         [$strict] = $this->runCli(['--strict', 'example.com'], $this->provider(['https://example.com' => $page]));
 
-        self::assertSame(Cli::EXIT_OK, $normal);
-        self::assertSame(Cli::EXIT_ISSUES, $strict);
+        self::assertSame(ExitCode::OK, $normal);
+        self::assertSame(ExitCode::ISSUES, $strict);
     }
 
     public function testStrictModeStillPassesACleanPage(): void
@@ -95,7 +98,7 @@ final class CliRunnerTest extends TestCase
 
         [$code] = $this->runCli(['--strict', 'example.com'], $provider);
 
-        self::assertSame(Cli::EXIT_OK, $code);
+        self::assertSame(ExitCode::OK, $code);
     }
 
     public function testExtraRulesAreOnlyRunWhenAsked(): void
@@ -113,7 +116,7 @@ final class CliRunnerTest extends TestCase
         self::assertCount(12, $extraRules);
         self::assertSame(['Mixed content', 'Word count'], array_slice($extraRules, 10));
         // The short reference page only gets a "too little text" warning, so the exit code stays 0.
-        self::assertSame(Cli::EXIT_OK, $code);
+        self::assertSame(ExitCode::OK, $code);
     }
 
     public function testSecondUrlIsAUsageError(): void
@@ -122,7 +125,7 @@ final class CliRunnerTest extends TestCase
 
         [$code, , $err] = $this->runCli(['a.test', 'b.test'], $provider);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertStringContainsString('Only one URL', $err);
         self::assertSame([], $provider->requested, 'Nothing is fetched when the arguments are invalid.');
     }
@@ -131,7 +134,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['missing.test']);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertSame('', $out);
         self::assertStringContainsString('missing.test', $err);
     }
@@ -143,7 +146,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out, $err] = $this->runCli(['--format=json', 'example.com'], $provider);
         $data = $this->decodeReport($out);
 
-        self::assertSame(Cli::EXIT_OK, $code);
+        self::assertSame(ExitCode::OK, $code);
         self::assertSame('', $err);
         self::assertSame('https://example.com', $data['url']);
         self::assertCount(10, $data['results']);
@@ -158,7 +161,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out] = $this->runCli(['--format', 'json', 'example.com'], $provider);
         $statuses = array_column($this->decodeReport($out)['results'], 'status');
 
-        self::assertSame(Cli::EXIT_ISSUES, $code);
+        self::assertSame(ExitCode::ISSUES, $code);
         self::assertContains('error', $statuses);
     }
 
@@ -167,7 +170,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out, $err] = $this->runCli(['--format=json', 'missing.test']);
         $data = $this->decodeError($out);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertSame('', $err, 'stdout carries the error, stderr stays empty.');
         self::assertSame('https://missing.test', $data['url']);
         self::assertStringContainsString('missing.test', $data['error']);
@@ -191,7 +194,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, , $err] = $this->runCli($args);
 
-        self::assertSame(Cli::EXIT_USAGE, $code);
+        self::assertSame(ExitCode::USAGE, $code);
         self::assertStringContainsString($message, $err);
     }
 
@@ -228,7 +231,7 @@ final class CliRunnerTest extends TestCase
         $provider ??= $this->provider([]);
         $factory ??= static fn (int $maxBytes): HtmlProviderInterface => $provider;
 
-        $code = (new Cli($factory, $out, $err, $colorAllowed))->run($args);
+        $code = (new Cli(self::USAGE, $factory, $out, $err, $colorAllowed))->run($args);
 
         rewind($out);
         rewind($err);

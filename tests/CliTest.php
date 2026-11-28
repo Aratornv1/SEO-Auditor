@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\PageFetcher;
 use Aratornv1\SeoChecker\Tests\Support\LocalServer;
+use Aratornv1\SeoChecker\Validation\OptionValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -142,6 +143,7 @@ final class CliTest extends TestCase
 
         self::assertSame(0, $code);
         self::assertStringContainsString('--max-size', $out);
+        self::assertStringContainsString('max: ' . OptionValidator::MAX_SIZE_CEILING_MB, $out);
     }
 
     /**

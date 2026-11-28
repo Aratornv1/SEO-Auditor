@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Analyzer;
 use Aratornv1\SeoChecker\Exception\FetchException;
-use Aratornv1\SeoChecker\HtmlProviderInterface;
-use Aratornv1\SeoChecker\Outcome;
-use Aratornv1\SeoChecker\RuleInterface;
-use Aratornv1\SeoChecker\Status;
-use Aratornv1\SeoChecker\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Interfaces\RuleInterface;
+use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\Status;
+use Aratornv1\SeoChecker\Services\Analyzer;
+use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
 use DOMXPath;
 use PHPUnit\Framework\TestCase;
 
