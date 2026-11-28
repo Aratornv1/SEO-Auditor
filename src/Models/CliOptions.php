@@ -14,7 +14,7 @@ final class CliOptions
         public readonly int $maxBytes,
         public readonly string $format = 'text',
         public readonly bool $strict = false,
-        public readonly bool $extraRules = false,
+        public readonly bool $withExtraRules = false,
         public readonly bool $useEmoji = true,
         public readonly bool $useColor = true,
         public readonly bool $help = false,

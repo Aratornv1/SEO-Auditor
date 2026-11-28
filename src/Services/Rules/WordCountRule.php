@@ -41,15 +41,15 @@ final class WordCountRule implements RuleInterface
         if ($count < $this->minWords) {
             return Outcome::warning(sprintf(
                 'Not enough text on the page (%s, at least %d recommended)',
-                $this->words($count),
+                $this->formatWordCount($count),
                 $this->minWords,
             ));
         }
 
-        return Outcome::success(sprintf('Enough text (%s)', $this->words($count)));
+        return Outcome::success(sprintf('Enough text (%s)', $this->formatWordCount($count)));
     }
 
-    private function words(int $count): string
+    private function formatWordCount(int $count): string
     {
         return $count . ' ' . Text::plural($count, 'word', 'words');
     }

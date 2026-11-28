@@ -36,7 +36,7 @@ final class ViewportRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $tags = $this->meta->byName($xpath, 'viewport');
+        $tags = $this->meta->contentsByName($xpath, 'viewport');
 
         if ($tags === []) {
             return Outcome::error('The viewport meta tag is missing (the page is not mobile friendly)');

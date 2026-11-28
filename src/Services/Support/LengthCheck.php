@@ -21,14 +21,14 @@ final class LengthCheck
     }
 
     /**
-     * @param string $subject     what is measured, starts the message ("Title", "Description")
+     * @param string $label       what is measured, starts the message ("Title", "Description")
      * @param string $tooLongNote appended to the "too long" message, e.g. ", search engines will truncate it"
      */
-    public static function outcome(
+    public static function check(
         string $text,
         int $minLength,
         int $maxLength,
-        string $subject,
+        string $label,
         string $tooLongNote = '',
     ): Outcome {
         $length = Text::length($text);
@@ -36,8 +36,8 @@ final class LengthCheck
         if ($length < $minLength) {
             return Outcome::warning(sprintf(
                 '%s is too short (%s, recommended %d–%d)',
-                $subject,
-                Text::characters($length),
+                $label,
+                Text::formatCharacterCount($length),
                 $minLength,
                 $maxLength,
             ));
@@ -46,14 +46,14 @@ final class LengthCheck
         if ($length > $maxLength) {
             return Outcome::warning(sprintf(
                 '%s is too long (%s, recommended %d–%d)%s',
-                $subject,
-                Text::characters($length),
+                $label,
+                Text::formatCharacterCount($length),
                 $minLength,
                 $maxLength,
                 $tooLongNote,
             ));
         }
 
-        return Outcome::success(sprintf('%s has an optimal length (%s)', $subject, Text::characters($length)));
+        return Outcome::success(sprintf('%s has an optimal length (%s)', $label, Text::formatCharacterCount($length)));
     }
 }

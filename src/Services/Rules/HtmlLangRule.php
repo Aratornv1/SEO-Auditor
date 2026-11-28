@@ -6,7 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
 /**
@@ -27,7 +27,7 @@ final class HtmlLangRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $lang = trim(XPathFunctions::string($xpath, '/html/@lang'));
+        $lang = trim(XPathHelper::stringValue($xpath, '/html/@lang'));
 
         if ($lang === '') {
             return Outcome::warning('The lang attribute on <html> is missing or empty');

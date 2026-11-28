@@ -27,7 +27,7 @@ final class RobotsDirectiveReader
         $directives = [];
 
         foreach (self::META_NAMES as $name) {
-            foreach ($this->meta->byName($xpath, $name) as $content) {
+            foreach ($this->meta->contentsByName($xpath, $name) as $content) {
                 foreach (explode(',', strtolower($content)) as $directive) {
                     $directive = trim($directive);
                     if ($directive !== '') {

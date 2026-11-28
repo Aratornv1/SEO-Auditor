@@ -113,7 +113,7 @@ src/
     ├── Http/               AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
-    └── Support/            small shared helpers: Text, Url, ExampleList, LengthCheck, XPathFunctions
+    └── Support/            small shared helpers: Text, Url, ExampleList, LengthCheck, XPathHelper
 ```
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.

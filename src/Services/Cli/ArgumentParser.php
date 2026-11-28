@@ -30,45 +30,45 @@ final class ArgumentParser
         $maxBytes = AbstractPageFetcher::DEFAULT_MAX_BYTES;
         $format = 'text';
         $strict = false;
-        $extraRules = false;
+        $withExtraRules = false;
         $useEmoji = true;
         $useColor = true;
-        $optionsEnded = false;
+        $onlyUrlsLeft = false;
 
         // Walk through the CLI arguments: anything that is not an option is the URL,
         // options (--max-size, --format, ...) set the flags. A plain index loop is
-        // used so "--max-size 3" can consume the next argument via $i++.
-        for ($i = 0; $i < count($args); $i++) {
-            $arg = $args[$i];
+        // used so "--max-size 3" can consume the next argument via $index++.
+        for ($index = 0; $index < count($args); $index++) {
+            $argument = $args[$index];
 
             // "--" ends option parsing, so a URL that starts with "-" can still be passed.
-            if (!$optionsEnded && $arg === '--') {
-                $optionsEnded = true;
+            if (!$onlyUrlsLeft && $argument === '--') {
+                $onlyUrlsLeft = true;
                 continue;
             }
 
-            $isOption = !$optionsEnded && str_starts_with($arg, '-');
+            $isOption = !$onlyUrlsLeft && str_starts_with($argument, '-');
 
             if (!$isOption) {
                 // A second positional argument is an error, not a silent override.
                 if ($url !== null) {
-                    throw new UsageException("Only one URL can be checked at a time (got: {$url} and {$arg}).");
+                    throw new UsageException("Only one URL can be checked at a time (got: {$url} and {$argument}).");
                 }
-                $url = $arg;
+                $url = $argument;
                 continue;
             }
 
-            if ($arg === '--max-size' || str_starts_with($arg, '--max-size=')) {
-                $maxBytes = $this->validator->maxBytes($this->optionValue($args, $i, '--max-size'));
+            if ($argument === '--max-size' || str_starts_with($argument, '--max-size=')) {
+                $maxBytes = $this->validator->maxBytes($this->readOptionValue($args, $index, '--max-size'));
                 continue;
             }
 
-            if ($arg === '--format' || str_starts_with($arg, '--format=')) {
-                $format = $this->validator->format($this->optionValue($args, $i, '--format'));
+            if ($argument === '--format' || str_starts_with($argument, '--format=')) {
+                $format = $this->validator->format($this->readOptionValue($args, $index, '--format'));
                 continue;
             }
 
-            switch ($arg) {
+            switch ($argument) {
                 case '-h':
                 case '--help':
                     // Help wins over everything that follows it.
@@ -77,7 +77,7 @@ final class ArgumentParser
                     $strict = true;
                     break;
                 case '--extra-rules':
-                    $extraRules = true;
+                    $withExtraRules = true;
                     break;
                 case '--no-emoji':
                     $useEmoji = false;
@@ -86,7 +86,7 @@ final class ArgumentParser
                     $useColor = false;
                     break;
                 default:
-                    throw new UsageException("Unknown option: {$arg}", true);
+                    throw new UsageException("Unknown option: {$argument}", true);
             }
         }
 
@@ -95,11 +95,11 @@ final class ArgumentParser
         }
 
         return new CliOptions(
-            url: $this->withScheme($url),
+            url: $this->addDefaultScheme($url),
             maxBytes: $maxBytes,
             format: $format,
             strict: $strict,
-            extraRules: $extraRules,
+            withExtraRules: $withExtraRules,
             useEmoji: $useEmoji,
             useColor: $useColor,
         );
@@ -108,25 +108,25 @@ final class ArgumentParser
     /**
      * Reads the value of an option given as "--name=value" or "--name value".
      *
-     * In the second form the next argument is consumed (via $i), unless it is
+     * In the second form the next argument is consumed (via $index), unless it is
      * missing or is another option: then '' is returned and nothing is consumed.
      *
      * @param list<string> $args
      */
-    private function optionValue(array $args, int &$i, string $name): string
+    private function readOptionValue(array $args, int &$index, string $name): string
     {
-        if ($args[$i] !== $name) {
-            return substr($args[$i], strlen($name . '='));
+        if ($args[$index] !== $name) {
+            return substr($args[$index], strlen($name . '='));
         }
 
-        $next = $args[$i + 1] ?? '';
+        $next = $args[$index + 1] ?? '';
 
         // Do not swallow the next token when it is another option.
         if ($next === '' || str_starts_with($next, '-')) {
             return '';
         }
 
-        $i++;
+        $index++;
 
         return $next;
     }
@@ -134,7 +134,7 @@ final class ArgumentParser
     /**
      * Allows "example.com" without a scheme.
      */
-    private function withScheme(string $url): string
+    private function addDefaultScheme(string $url): string
     {
         return preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) === 1 ? $url : 'https://' . $url;
     }

@@ -17,7 +17,7 @@ final class MetaTagReaderTest extends TestCase
             '<html><head><meta name="Robots" content="a"><meta name="robots" content="b"><meta name="other" content="c"></head></html>',
         );
 
-        self::assertSame(['a', 'b'], (new MetaTagReader())->byName($xpath, 'robots'));
+        self::assertSame(['a', 'b'], (new MetaTagReader())->contentsByName($xpath, 'robots'));
     }
 
     public function testReadsByProperty(): void
@@ -26,14 +26,14 @@ final class MetaTagReaderTest extends TestCase
             '<html><head><meta property="og:title" content="T"><meta name="og:title" content="ignored"></head></html>',
         );
 
-        self::assertSame(['T'], (new MetaTagReader())->byProperty($xpath, 'og:title'));
+        self::assertSame(['T'], (new MetaTagReader())->contentsByProperty($xpath, 'og:title'));
     }
 
     public function testTagWithoutContentYieldsEmptyString(): void
     {
         $xpath = (new XPathFactory())->create('<html><head><meta name="description"></head></html>');
 
-        self::assertSame([''], (new MetaTagReader())->byName($xpath, 'description'));
+        self::assertSame([''], (new MetaTagReader())->contentsByName($xpath, 'description'));
     }
 
     public function testRejectsUnsafeKeys(): void
@@ -42,6 +42,6 @@ final class MetaTagReaderTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
 
-        (new MetaTagReader())->byName($xpath, "x'] | //*[@a='");
+        (new MetaTagReader())->contentsByName($xpath, "x'] | //*[@a='");
     }
 }

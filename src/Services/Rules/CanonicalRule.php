@@ -99,7 +99,7 @@ final class CanonicalRule implements RuleInterface
      */
     private function findOgUrl(DOMXPath $xpath): ?string
     {
-        foreach ($this->meta->byProperty($xpath, 'og:url') as $content) {
+        foreach ($this->meta->contentsByProperty($xpath, 'og:url') as $content) {
             $url = Text::normalize($content);
 
             if ($url !== '' && Url::isAbsoluteHttp($url)) {

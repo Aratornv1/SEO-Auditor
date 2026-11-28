@@ -70,8 +70,8 @@ final class Cli
     {
         try {
             $options = $this->parser->parse($args);
-        } catch (UsageException $e) {
-            return $this->reportUsageError($e);
+        } catch (UsageException $exception) {
+            return $this->reportUsageError($exception);
         }
 
         if ($options->help) {
@@ -80,26 +80,28 @@ final class Cli
             return ExitCode::OK;
         }
 
-        return $this->audit($options);
+        return $this->runAudit($options);
     }
 
-    private function audit(CliOptions $options): int
+    private function runAudit(CliOptions $options): int
     {
         $view = $this->viewFactory->create($options, $this->colorAllowed);
 
         try {
             $htmlProvider = ($this->providerFactory)($options->maxBytes);
-            $analyzer = $this->analyzerFactory->create($htmlProvider, $options->extraRules);
+            $analyzer = $this->analyzerFactory->create($htmlProvider, $options->withExtraRules);
             $results = $analyzer->analyze($options->url);
 
             fwrite($this->out, $view->render($options->url, $results));
 
             return $this->exitCodes->resolve($results, $options->strict);
-        } catch (FetchException $e) {
-            return $this->reportFailure($options, $view, $e->getMessage(), ExitCode::USAGE);
-        } catch (Throwable $e) {
+        } catch (FetchException $exception) {
+            return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
+        } catch (Throwable $exception) {
             // The last line of defence: a bug anywhere in the audit becomes a short message, not a trace.
-            return $this->reportFailure($options, $view, 'Unexpected error: ' . $e->getMessage(), ExitCode::INTERNAL);
+            $message = 'Unexpected error: ' . $exception->getMessage();
+
+            return $this->reportFailure($options, $view, $message, ExitCode::INTERNAL);
         }
     }
 
@@ -111,12 +113,12 @@ final class Cli
         return $exitCode;
     }
 
-    private function reportUsageError(UsageException $e): int
+    private function reportUsageError(UsageException $exception): int
     {
-        if ($e->getMessage() !== '') {
-            fwrite($this->err, $e->getMessage() . PHP_EOL);
+        if ($exception->getMessage() !== '') {
+            fwrite($this->err, $exception->getMessage() . PHP_EOL);
         }
-        if ($e->showUsage) {
+        if ($exception->showUsage) {
             fwrite($this->out, $this->usage);
         }
 

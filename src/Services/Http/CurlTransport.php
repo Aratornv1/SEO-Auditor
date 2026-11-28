@@ -79,7 +79,7 @@ final class CurlTransport implements TransportInterface
         $ok = curl_exec($handle);
 
         if ($tooLarge) {
-            throw $this->sizeLimit->tooLarge($url);
+            throw $this->sizeLimit->createTooLargeException($url);
         }
 
         if ($ok === false) {

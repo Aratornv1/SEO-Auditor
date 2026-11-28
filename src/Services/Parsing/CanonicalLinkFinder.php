@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Parsing;
 
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMElement;
 use DOMXPath;
 
@@ -24,7 +24,7 @@ final class CanonicalLinkFinder
     {
         $query = sprintf(
             "//head/link[contains(concat(' ', normalize-space(%s), ' '), ' canonical ')]",
-            XPathFunctions::lower('@rel'),
+            XPathHelper::lowercaseExpression('@rel'),
         );
 
         $nodes = $xpath->query($query);

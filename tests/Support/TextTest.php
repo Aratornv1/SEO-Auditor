@@ -37,6 +37,6 @@ final class TextTest extends TestCase
     #[DataProvider('charactersProvider')]
     public function testCharactersUsesCorrectNounForm(int $count, string $expected): void
     {
-        self::assertSame($expected, Text::characters($count));
+        self::assertSame($expected, Text::formatCharacterCount($count));
     }
 }

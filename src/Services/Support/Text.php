@@ -41,7 +41,7 @@ final class Text
     /**
      * "1 character", "41 characters" - a number together with the right noun form.
      */
-    public static function characters(int $count): string
+    public static function formatCharacterCount(int $count): string
     {
         return $count . ' ' . self::plural($count, 'character', 'characters');
     }

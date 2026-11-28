@@ -64,8 +64,8 @@ final class Analyzer
         try {
             $name = $rule->getName();
             $outcome = $rule->check($xpath);
-        } catch (Throwable $e) {
-            $outcome = Outcome::error('The rule failed with an error: ' . $e->getMessage());
+        } catch (Throwable $exception) {
+            $outcome = Outcome::error('The rule failed with an error: ' . $exception->getMessage());
         }
 
         return $outcome->withRuleName($name);

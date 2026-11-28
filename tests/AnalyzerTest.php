@@ -10,7 +10,7 @@ use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\Analyzer;
-use Aratornv1\SeoChecker\Services\Support\XPathFunctions;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +43,7 @@ final class AnalyzerTest extends TestCase
 
             public function check(DOMXPath $xpath): Outcome
             {
-                return Outcome::success(XPathFunctions::string($xpath, '//head/title'));
+                return Outcome::success(XPathHelper::stringValue($xpath, '//head/title'));
             }
         };
 

@@ -37,21 +37,21 @@ final class MixedContentRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $active = $this->resources->active($xpath);
+        $scriptsStylesAndFrames = $this->resources->findScriptsStylesAndFrames($xpath);
 
-        if ($active !== []) {
+        if ($scriptsStylesAndFrames !== []) {
             return Outcome::error(sprintf(
                 'Scripts, styles or frames are loaded over http:// (%s): browsers block them on an HTTPS page',
-                ExampleList::format($active, self::MAX_EXAMPLES),
+                ExampleList::format($scriptsStylesAndFrames, self::MAX_EXAMPLES),
             ));
         }
 
-        $passive = $this->resources->passive($xpath);
+        $imagesAndMedia = $this->resources->findImagesAndMedia($xpath);
 
-        if ($passive !== []) {
+        if ($imagesAndMedia !== []) {
             return Outcome::warning(sprintf(
                 'Images or media are loaded over http:// (%s): this is mixed content on an HTTPS page',
-                ExampleList::format($passive, self::MAX_EXAMPLES),
+                ExampleList::format($imagesAndMedia, self::MAX_EXAMPLES),
             ));
         }
 
