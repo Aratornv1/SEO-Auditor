@@ -10,7 +10,8 @@ use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
-use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
+use Aratornv1\SeoChecker\Services\Http\StreamPageFetcher;
 use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
 use Throwable;
@@ -51,8 +52,11 @@ final class Cli
         private readonly ViewFactory $viewFactory = new ViewFactory(),
         private readonly ExitCodeResolver $exitCodes = new ExitCodeResolver(),
     ) {
+        // cURL is preferred; PHP streams are the fallback when the extension is missing.
         $this->providerFactory = $providerFactory
-            ?? static fn (int $maxBytes): HtmlProviderInterface => new PageFetcher(maxBytes: $maxBytes);
+            ?? static fn (int $maxBytes): HtmlProviderInterface => extension_loaded('curl')
+                ? new CurlPageFetcher(maxBytes: $maxBytes)
+                : new StreamPageFetcher(maxBytes: $maxBytes);
         $this->out = $out ?? STDOUT;
         $this->err = $err ?? STDERR;
     }

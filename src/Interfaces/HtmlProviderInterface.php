@@ -10,7 +10,7 @@ use Aratornv1\SeoChecker\Exception\FetchException;
  * Source of page HTML.
  *
  * Analyzer depends on this abstraction instead of the network (Dependency
- * Inversion Principle): PageFetcher is used in production, a stub in tests.
+ * Inversion Principle): a page fetcher is used in production, a stub in tests.
  */
 interface HtmlProviderInterface
 {

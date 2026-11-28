@@ -110,7 +110,7 @@ src/
     ├── XPathFactory.php    HTML → DOMXPath
     ├── ResultSummary.php   counts results by status
     ├── Cli/                one command line run: Cli, ArgumentParser, AnalyzerFactory, ExitCodeResolver
-    ├── Http/               PageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
+    ├── Http/               AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
     └── Support/            small shared helpers: Text, Url, ExampleList, LengthCheck, XPathFunctions
@@ -118,7 +118,7 @@ src/
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
-- `PageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`.
+- `AbstractPageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`. It uses the **Factory Method** pattern: the algorithm lives in the base class, and a subclass picks the transport in `createTransport()` (`CurlPageFetcher`, `StreamPageFetcher`). A new transport is a new `TransportInterface` class plus a fetcher subclass. The CLI uses cURL when the extension is loaded and PHP streams otherwise.
 - `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
 - `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).
@@ -129,11 +129,12 @@ src/
 
 ```php
 use Aratornv1\SeoChecker\Services\Analyzer;
-use Aratornv1\SeoChecker\Services\Http\PageFetcher;
+use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
 use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
 use Aratornv1\SeoChecker\Services\Rules\TitleRule;
 
-$analyzer = new Analyzer(new PageFetcher());
+// Use StreamPageFetcher if the curl extension is not installed.
+$analyzer = new Analyzer(new CurlPageFetcher());
 
 // Either only the rules you need, with your own thresholds:
 $analyzer->addRule(new TitleRule(minLength: 20, maxLength: 70));
@@ -203,7 +204,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 
 ## How a page is loaded
 
-`PageFetcher` fetches the HTML by URL and returns it already in UTF-8:
+A page fetcher (`CurlPageFetcher` or `StreamPageFetcher`) fetches the HTML by URL and returns it already in UTF-8:
 
 - only `http` and `https` are supported; redirects (up to 5) are followed, and a redirect to `file://` or `ftp://` is forbidden;
 - the total time limit per request is 10 s (the same for cURL and for the PHP streams fallback);
@@ -213,7 +214,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 
 ## Limitations
 
-- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxBytes` parameter of `PageFetcher`) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
+- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxBytes` constructor parameter of a page fetcher) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.
@@ -231,11 +232,11 @@ composer check        # all of the above
 
 GitHub Actions runs the tests on PHP 8.5–8.6 and the style and static analysis checks on every push to `main` and on every pull request (`.github/workflows/ci.yml`).
 
-The tests cover every rule (edge cases, letter case, Cyrillic), the core, the report, encoding detection, CLI argument parsing, a full audit on reference pages, and the fetcher (redirects, limits, timeouts, encodings). For `PageFetcher`, a local built-in PHP server is started automatically, so no internet is needed.
+The tests cover every rule (edge cases, letter case, Cyrillic), the core, the report, encoding detection, CLI argument parsing, a full audit on reference pages, and the fetcher (redirects, limits, timeouts, encodings). For the page fetchers, a local built-in PHP server is started automatically, so no internet is needed.
 
 ### Note for Windows
 
-PHP for Windows doesn't ship a root certificate bundle, so cURL can't verify HTTPS. In that case `PageFetcher` uses the Windows system certificate store. Certificate verification is not disabled.
+PHP for Windows doesn't ship a root certificate bundle, so cURL can't verify HTTPS. In that case `CurlTransport` uses the Windows system certificate store. Certificate verification is not disabled.
 
 ## License
 
