@@ -51,13 +51,13 @@ final class ViewportRule implements RuleInterface
             }
         }
 
-        $directives = $this->parser->parse($content);
+        $settings = $this->parser->parse($content);
 
-        if (($directives['width'] ?? null) !== 'device-width') {
+        if (!$settings->usesDeviceWidth()) {
             return Outcome::warning('The viewport does not set width=device-width');
         }
 
-        if ($this->blocksZoom($directives)) {
+        if ($settings->blocksZoom()) {
             return Outcome::warning(
                 'The viewport disables zooming (user-scalable=no / maximum-scale=1), '
                 . 'which hurts accessibility'
@@ -65,21 +65,5 @@ final class ViewportRule implements RuleInterface
         }
 
         return Outcome::success('The viewport is configured correctly');
-    }
-
-    /**
-     * @param array<string, string> $directives
-     */
-    private function blocksZoom(array $directives): bool
-    {
-        if (in_array($directives['user-scalable'] ?? '', ['no', '0'], true)) {
-            return true;
-        }
-
-        // A non-numeric value (e.g. "yes") is ignored by browsers; casting it
-        // to float would wrongly give 0 and look like a zoom lock.
-        return isset($directives['maximum-scale'])
-            && is_numeric($directives['maximum-scale'])
-            && (float) $directives['maximum-scale'] <= 1.0;
     }
 }

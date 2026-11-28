@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Parsing;
 
+use Aratornv1\SeoChecker\Models\ViewportSettings;
+
 /**
  * Parses the content of the viewport meta tag.
  */
 final class ViewportParser
 {
     /**
-     * Parses "width=device-width, initial-scale=1" into a lowercase map.
-     *
-     * @return array<string, string>
+     * Parses "width=device-width, initial-scale=1".
      */
-    public function parse(string $content): array
+    public function parse(string $content): ViewportSettings
     {
         $directives = [];
 
@@ -25,6 +25,6 @@ final class ViewportParser
             }
         }
 
-        return $directives;
+        return new ViewportSettings($directives);
     }
 }

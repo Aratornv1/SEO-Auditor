@@ -101,7 +101,7 @@ Every class has a single responsibility, and each folder is one layer:
 bin/seo-check        entry point: autoloader, terminal setup, help text
 src/
 ├── Interfaces/      all contracts: RuleInterface, HtmlProviderInterface, TransportInterface, ViewInterface
-├── Models/          data objects: Outcome, Status, AuditReport, StatusSummary, OutputFormat, ByteSize, CliOptions, HttpResponse, ExitCode
+├── Models/          data objects: Outcome, Status, AuditReport, StatusSummary, OutputFormat, ByteSize, ViewportSettings, CliOptions, HttpResponse, ExitCode
 ├── Exception/       FetchException, UsageException
 ├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, OptionValidator
 ├── View/            all rendering: ConsoleView (terminal), JsonView (--format=json), ViewFactory
