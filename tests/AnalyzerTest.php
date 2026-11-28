@@ -79,6 +79,31 @@ final class AnalyzerTest extends TestCase
         self::assertSame(Status::Success, $results[1]->status);
     }
 
+    public function testExceptionInRuleNameBecomesErrorResultNamedAfterTheClass(): void
+    {
+        $nameless = new class implements RuleInterface {
+            public function getName(): string
+            {
+                throw new \RuntimeException('no name');
+            }
+
+            public function check(DOMXPath $xpath): Outcome
+            {
+                return Outcome::success('never reached');
+            }
+        };
+
+        $results = (new Analyzer($this->providerReturning('<html></html>')))
+            ->addRule($nameless)
+            ->addRule($this->rule('Healthy', Status::Success, 'ok'))
+            ->analyze('https://example.com');
+
+        self::assertSame($nameless::class, $results[0]->ruleName);
+        self::assertSame(Status::Error, $results[0]->status);
+        self::assertStringContainsString('no name', $results[0]->message);
+        self::assertSame(Status::Success, $results[1]->status);
+    }
+
     public function testWrongReturnTypeBecomesErrorResult(): void
     {
         $wrong = new class implements RuleInterface {

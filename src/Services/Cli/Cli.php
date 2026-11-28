@@ -7,11 +7,13 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Services\Http\PageFetcher;
 use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
+use Throwable;
 
 /**
  * Coordinates one command line run. Parsing, auditing, rendering and choosing
@@ -79,22 +81,30 @@ final class Cli
 
     private function audit(CliOptions $options): int
     {
-        $htmlProvider = ($this->providerFactory)($options->maxBytes);
-        $analyzer = $this->analyzerFactory->create($htmlProvider, $options->extraRules);
         $view = $this->viewFactory->create($options, $this->colorAllowed);
 
         try {
+            $htmlProvider = ($this->providerFactory)($options->maxBytes);
+            $analyzer = $this->analyzerFactory->create($htmlProvider, $options->extraRules);
             $results = $analyzer->analyze($options->url);
+
+            fwrite($this->out, $view->render($options->url, $results));
+
+            return $this->exitCodes->resolve($results, $options->strict);
         } catch (FetchException $e) {
-            // In JSON mode stdout stays machine-readable, so the error is a JSON line there too.
-            fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $e->getMessage()));
-
-            return ExitCode::USAGE;
+            return $this->reportFailure($options, $view, $e->getMessage(), ExitCode::USAGE);
+        } catch (Throwable $e) {
+            // The last line of defence: a bug anywhere in the audit becomes a short message, not a trace.
+            return $this->reportFailure($options, $view, 'Unexpected error: ' . $e->getMessage(), ExitCode::INTERNAL);
         }
+    }
 
-        fwrite($this->out, $view->render($options->url, $results));
+    private function reportFailure(CliOptions $options, ViewInterface $view, string $message, int $exitCode): int
+    {
+        // In JSON mode stdout stays machine-readable, so the error is a JSON line there too.
+        fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $message));
 
-        return $this->exitCodes->resolve($results, $options->strict);
+        return $exitCode;
     }
 
     private function reportUsageError(UsageException $e): int
