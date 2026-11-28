@@ -12,7 +12,7 @@ final class CliOptions
     public function __construct(
         public readonly string $url,
         public readonly int $maxBytes,
-        public readonly string $format = 'text',
+        public readonly OutputFormat $format = OutputFormat::Text,
         public readonly bool $strict = false,
         public readonly bool $withExtraRules = false,
         public readonly bool $useEmoji = true,
@@ -23,6 +23,6 @@ final class CliOptions
 
     public function isJson(): bool
     {
-        return $this->format === 'json';
+        return $this->format === OutputFormat::Json;
     }
 }

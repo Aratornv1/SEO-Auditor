@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\UsageException;
+use Aratornv1\SeoChecker\Models\OutputFormat;
 
 /**
  * Checks the values of command line options and converts them to usable types.
@@ -14,8 +15,6 @@ final class OptionValidator
     // Upper bound for --max-size, in megabytes. Memory use grows roughly 30x
     // with the HTML size, so absurd values are rejected as a typo guard.
     public const MAX_SIZE_CEILING_MB = 100;
-
-    public const FORMATS = ['text', 'json'];
 
     /**
      * @param string $value --max-size in megabytes, decimals allowed
@@ -46,16 +45,13 @@ final class OptionValidator
     /**
      * @throws UsageException
      */
-    public function format(string $value): string
+    public function format(string $value): OutputFormat
     {
         if ($value === '') {
             throw new UsageException('Missing value for --format: expected text or json.');
         }
 
-        if (!in_array($value, self::FORMATS, true)) {
-            throw new UsageException(sprintf('Invalid --format value "%s": expected text or json.', $value));
-        }
-
-        return $value;
+        return OutputFormat::tryFrom($value)
+            ?? throw new UsageException(sprintf('Invalid --format value "%s": expected text or json.', $value));
     }
 }

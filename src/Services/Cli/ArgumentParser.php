@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Models\CliOptions;
+use Aratornv1\SeoChecker\Models\OutputFormat;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
@@ -28,7 +29,7 @@ final class ArgumentParser
     {
         $url = null;
         $maxBytes = AbstractPageFetcher::DEFAULT_MAX_BYTES;
-        $format = 'text';
+        $format = OutputFormat::Text;
         $strict = false;
         $withExtraRules = false;
         $useEmoji = true;
