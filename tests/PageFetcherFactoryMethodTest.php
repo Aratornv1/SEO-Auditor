@@ -12,10 +12,6 @@ use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\SizeLimitValidator;
 use PHPUnit\Framework\TestCase;
 
-/**
- * A subclass supplies its own transport, and the base class runs the same
- * download algorithm with it. No network is involved.
- */
 final class PageFetcherFactoryMethodTest extends TestCase
 {
     public function testFetchUsesTheTransportCreatedByTheSubclass(): void

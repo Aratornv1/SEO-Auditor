@@ -6,12 +6,8 @@ namespace Aratornv1\SeoChecker\Services\Parsing;
 
 use DOMXPath;
 
-/**
- * Reads indexing directives from the robots-like meta tags.
- */
 final class RobotsDirectiveReader
 {
-    // Meta names that crawlers read for indexing directives.
     private const META_NAMES = ['robots', 'googlebot'];
 
     public function __construct(
@@ -20,7 +16,7 @@ final class RobotsDirectiveReader
     }
 
     /**
-     * @return list<string> lowercase directives from all robots-like meta tags
+     * @return list<string>
      */
     public function read(DOMXPath $xpath): array
     {

@@ -9,12 +9,6 @@ use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
 use Aratornv1\SeoChecker\Services\Rules\ExtraRules;
 
-/**
- * Builds an Analyzer with the rule sets chosen on the command line.
- *
- * The Analyzer itself knows nothing about concrete rules. The standard set
- * lives in DefaultRules; add your own with $analyzer->addRule(new MyRule()).
- */
 final class AnalyzerFactory
 {
     public function create(HtmlProviderInterface $htmlProvider, bool $withExtraRules = false): Analyzer

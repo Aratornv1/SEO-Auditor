@@ -37,7 +37,6 @@ final class CharsetTest extends TestCase
 
     public function testConvertsByHttpEquivMeta(): void
     {
-        // KOI8-R has no Ukrainian "і", so this case uses Russian text.
         $page = '<html><head><meta http-equiv="Content-Type" content="text/html; charset=koi8-r"><title>'
             . 'Привет, мир' . '</title></head></html>';
         $koi8 = mb_convert_encoding($page, 'KOI8-R', 'UTF-8');
@@ -47,7 +46,6 @@ final class CharsetTest extends TestCase
 
     public function testHttpHeaderWinsOverMeta(): void
     {
-        // The header says windows-1251, the meta lies about utf-8: the header decides.
         $page = '<meta charset="utf-8">' . self::TEXT;
         $cp1251 = mb_convert_encoding($page, 'Windows-1251', 'UTF-8');
 
@@ -70,7 +68,6 @@ final class CharsetTest extends TestCase
 
     public function testLatin1LabelIsTreatedAsWindows1252(): void
     {
-        // 0x80 is the euro sign in windows-1252 but a control character in strict ISO-8859-1.
         self::assertSame('€ café', Charset::toUtf8("\x80 caf\xE9", 'text/html; charset=iso-8859-1'));
     }
 
@@ -86,7 +83,6 @@ final class CharsetTest extends TestCase
 
     public function testCharsetFarBeyondSniffWindowIsIgnored(): void
     {
-        // A meta tag after 4 KB of padding is not looked at; valid UTF-8 stays as is.
         $page = str_repeat(' ', 5000) . '<meta charset="windows-1251">' . self::TEXT;
 
         self::assertSame($page, Charset::toUtf8($page));

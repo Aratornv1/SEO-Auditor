@@ -10,17 +10,6 @@ use Aratornv1\SeoChecker\Services\Parsing\InsecureResourceFinder;
 use Aratornv1\SeoChecker\Services\Support\ExampleList;
 use DOMXPath;
 
-/**
- * Finds resources that are loaded over plain http:// (mixed content).
- *
- * On an HTTPS page browsers block "active" resources (scripts, stylesheets,
- * frames) loaded over http://, which breaks the page, and warn about
- * "passive" ones (images, video, audio). Links (<a href>) are not resources
- * and are not checked.
- *
- * Rules see only the DOM, not the page URL, so this rule cannot tell whether
- * the page itself is served over HTTPS: any http:// resource is reported.
- */
 final class MixedContentRule implements RuleInterface
 {
     private const MAX_EXAMPLES = 3;

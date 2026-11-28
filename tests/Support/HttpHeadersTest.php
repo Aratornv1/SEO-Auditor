@@ -10,8 +10,6 @@ use PHPUnit\Framework\TestCase;
 final class HttpHeadersTest extends TestCase
 {
     /**
-     * Header lines of a redirect chain: 301 -> 200.
-     *
      * @return list<string>
      */
     private function redirectChain(): array
@@ -37,7 +35,6 @@ final class HttpHeadersTest extends TestCase
 
     public function testHeaderFromAnEarlierHopIsNotInherited(): void
     {
-        // The 301 carried Content-Type, the final 200 did not: the value must be empty.
         self::assertSame('', HttpHeaders::value($this->redirectChain(), 'Content-Type'));
     }
 

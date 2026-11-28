@@ -8,14 +8,8 @@ use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\OutputFormat;
 
-/**
- * Picks the view for the requested output format.
- */
 final class ViewFactory
 {
-    /**
-     * @param bool $colorAllowed false when not a terminal or NO_COLOR is set
-     */
     public function create(CliOptions $options, bool $colorAllowed): ViewInterface
     {
         return match ($options->format) {

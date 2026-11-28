@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Support;
 
-/**
- * Questions about page addresses found in the markup.
- */
 final class Url
 {
     private function __construct()
@@ -18,11 +15,6 @@ final class Url
         return preg_match('#^https?://[^\s/]+#i', $url) === 1;
     }
 
-    /**
-     * Brings two spellings of the same address to one form: scheme and host
-     * are case-insensitive, a trailing slash and a #fragment do not change
-     * the page, and a default port is the same as no port.
-     */
     public static function normalize(string $url): string
     {
         $parts = parse_url($url);

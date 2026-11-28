@@ -9,19 +9,8 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
-/**
- * Checks that images carry an "alt" attribute.
- *
- * The alt text is indexed for image search and read aloud by screen readers.
- * An empty alt="" is deliberately accepted: it is the correct way to mark a
- * purely decorative image. Only a missing attribute is reported.
- */
 final class ImageAltRule implements RuleInterface
 {
-    /**
-     * Share of images without alt from which the result becomes an error
-     * instead of a warning.
-     */
     private const ERROR_RATIO = 0.5;
 
     public function getName(): string

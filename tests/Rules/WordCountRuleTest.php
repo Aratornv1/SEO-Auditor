@@ -27,12 +27,10 @@ final class WordCountRuleTest extends TestCase
 
     public function testCountsWordsExactly(): void
     {
-        // "п'ять" and "e-mail" are one word each; numbers count as words.
         $html = "<html><body><h1>Привіт, світе!</h1><p>П'ять порад про e-mail за 2026 рік.</p></body></html>";
 
         $result = $this->runRule(new WordCountRule(minWords: 1), $html);
 
-        // Привіт, світе (2) + П'ять, порад, про, e-mail, за, 2026, рік (7).
         self::assertSame('Enough text (9 words)', $result->message);
     }
 

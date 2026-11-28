@@ -7,10 +7,6 @@ namespace Aratornv1\SeoChecker\Validation;
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Models\ByteSize;
 
-/**
- * Keeps a response within the size limit. Transports call it while the body
- * is still downloading, so an oversized response is aborted early.
- */
 final class SizeLimitValidator
 {
     public function __construct(
@@ -33,10 +29,6 @@ final class SizeLimitValidator
         }
     }
 
-    /**
-     * For callers that cannot throw at the moment the limit is crossed
-     * (a cURL callback) and have to report it afterwards.
-     */
     public function createTooLargeException(string $url): FetchException
     {
         return new FetchException(sprintf(

@@ -12,9 +12,6 @@ use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
 use Aratornv1\SeoChecker\Services\Rules\ExtraRules;
 use PHPUnit\Framework\TestCase;
 
-/**
- * End-to-end check: the real set of ten rules against realistic pages.
- */
 final class FullAuditTest extends TestCase
 {
     public function testDefaultRuleSetHasTenUniqueRules(): void

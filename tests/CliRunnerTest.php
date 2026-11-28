@@ -12,13 +12,8 @@ use Aratornv1\SeoChecker\Tests\Support\StubHtmlProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Runs the Cli class in-process: a stub HTML provider and in-memory streams,
- * so there is no subprocess, no network and no local server.
- */
 final class CliRunnerTest extends TestCase
 {
-    // The real help text lives in bin/seo-check and is checked by CliTest.
     private const USAGE = 'Usage: seo-check (test stub)';
 
     public function testHelpPrintsUsageAndSucceeds(): void
@@ -83,7 +78,6 @@ final class CliRunnerTest extends TestCase
 
     public function testStrictModeTurnsWarningsIntoExitCodeOne(): void
     {
-        // The reference page without its meta description: one warning, no errors.
         $page = (string) preg_replace('/\s*<meta name="description"[^>]*>/', '', $this->fixture('good.html'));
 
         [$normal] = $this->runCli(['example.com'], $this->provider(['https://example.com' => $page]));
@@ -116,7 +110,6 @@ final class CliRunnerTest extends TestCase
         self::assertCount(10, $this->decodeReport($default)['results']);
         self::assertCount(12, $extraRules);
         self::assertSame(['Mixed content', 'Word count'], array_slice($extraRules, 10));
-        // The short reference page only gets a "too little text" warning, so the exit code stays 0.
         self::assertSame(ExitCode::OK, $code);
     }
 
@@ -239,14 +232,13 @@ final class CliRunnerTest extends TestCase
      */
     private function failingFactory(): \Closure
     {
-        // An Error, not an Exception: the catch-all must cover both.
         return static fn (ByteSize $maxSize): HtmlProviderInterface => throw new \Error('boom');
     }
 
     /**
      * @param list<string> $args
      *
-     * @return array{int, string, string} exit code, stdout, stderr
+     * @return array{int, string, string}
      */
     private function runCli(
         array $args,
@@ -276,7 +268,7 @@ final class CliRunnerTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $pages URL => HTML
+     * @param array<string, string> $pages
      */
     private function provider(array $pages): StubHtmlProvider
     {

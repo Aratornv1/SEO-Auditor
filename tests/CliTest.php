@@ -10,9 +10,6 @@ use Aratornv1\SeoChecker\Validation\OptionValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Runs the real bin/seo-check as a subprocess against a local server.
- */
 final class CliTest extends TestCase
 {
     private static LocalServer $server;
@@ -37,7 +34,6 @@ final class CliTest extends TestCase
     {
         [$code, $out] = $this->cli(['--no-emoji', self::$server->url('/huge')]);
 
-        // 1.5 MB fits into the 2 MB default limit, so the audit runs.
         self::assertContains($code, [0, 1], $out);
         self::assertStringContainsString('Summary', $out);
     }
@@ -117,10 +113,8 @@ final class CliTest extends TestCase
 
     public function testDoubleDashEndsOptionParsing(): void
     {
-        // After "--" the argument is a URL, not an option, even though it starts with "-".
         [$code, $out] = $this->cli(['--', '-weird-host']);
 
-        // It is treated as a (bad) URL rather than rejected as an unknown option.
         self::assertSame(2, $code);
         self::assertStringNotContainsString('Unknown option', $out);
 
@@ -149,7 +143,7 @@ final class CliTest extends TestCase
     /**
      * @param list<string> $args
      *
-     * @return array{int, string} exit code and combined stdout+stderr
+     * @return array{int, string}
      */
     private function cli(array $args): array
     {

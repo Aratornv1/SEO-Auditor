@@ -20,7 +20,6 @@ final class LengthCheckTest extends TestCase
         yield 'exactly minimum' => [str_repeat('a', 5), Status::Success];
         yield 'exactly maximum' => [str_repeat('a', 10), Status::Success];
         yield 'above maximum' => [str_repeat('a', 11), Status::Warning];
-        // 10 Cyrillic letters are 20 bytes: must still count as 10 characters.
         yield 'cyrillic counted in characters' => ['Привітання', Status::Success];
     }
 

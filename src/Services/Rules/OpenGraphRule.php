@@ -10,12 +10,6 @@ use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use DOMXPath;
 
-/**
- * Checks the core Open Graph tags (og:title, og:description, og:image).
- *
- * They control how a link looks when shared in social networks and
- * messengers, which drives clicks and shares from those channels.
- */
 final class OpenGraphRule implements RuleInterface
 {
     private const REQUIRED_TAGS = ['og:title', 'og:description', 'og:image'];

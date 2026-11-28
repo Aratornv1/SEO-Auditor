@@ -17,16 +17,9 @@ use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
 use Throwable;
 
-/**
- * Coordinates one command line run. Parsing, auditing, rendering and choosing
- * the exit code are each delegated to their own class.
- *
- * It never calls exit() and writes only to the streams it is given, so tests can
- * run it in-process with a stub HTML provider and in-memory streams.
- */
 final class Cli
 {
-    /** @var Closure(ByteSize): HtmlProviderInterface builds the HTML source for a size limit */
+    /** @var Closure(ByteSize): HtmlProviderInterface */
     private readonly Closure $providerFactory;
 
     /** @var resource */
@@ -36,11 +29,9 @@ final class Cli
     private $err;
 
     /**
-     * @param string                                        $usage           help text, defined in bin/seo-check
-     * @param Closure(ByteSize): HtmlProviderInterface|null $providerFactory receives the --max-size limit
-     * @param resource|null                                 $out             report stream, STDOUT by default
-     * @param resource|null                                 $err             error stream, STDERR by default
-     * @param bool                                          $colorAllowed    false for no terminal or NO_COLOR
+     * @param Closure(ByteSize): HtmlProviderInterface|null $providerFactory
+     * @param resource|null $out
+     * @param resource|null $err
      */
     public function __construct(
         private readonly string $usage,
@@ -53,7 +44,6 @@ final class Cli
         private readonly ViewFactory $viewFactory = new ViewFactory(),
         private readonly ExitCodeResolver $exitCodes = new ExitCodeResolver(),
     ) {
-        // cURL is preferred; PHP streams are the fallback when the extension is missing.
         $this->providerFactory = $providerFactory
             ?? static fn (ByteSize $maxSize): HtmlProviderInterface => extension_loaded('curl')
                 ? new CurlPageFetcher(maxSize: $maxSize)
@@ -63,9 +53,7 @@ final class Cli
     }
 
     /**
-     * @param list<string> $args command line arguments without the script name
-     *
-     * @return int one of the ExitCode constants
+     * @param list<string> $args
      */
     public function run(array $args): int
     {
@@ -99,7 +87,6 @@ final class Cli
         } catch (FetchException $exception) {
             return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
         } catch (Throwable $exception) {
-            // The last line of defence: a bug anywhere in the audit becomes a short message, not a trace.
             $message = 'Unexpected error: ' . $exception->getMessage();
 
             return $this->reportFailure($options, $view, $message, ExitCode::INTERNAL);
@@ -108,7 +95,6 @@ final class Cli
 
     private function reportFailure(CliOptions $options, ViewInterface $view, string $message, int $exitCode): int
     {
-        // In JSON mode stdout stays machine-readable, so the error is a JSON line there too.
         fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $message));
 
         return $exitCode;

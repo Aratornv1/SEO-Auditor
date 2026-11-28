@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Support;
 
-/**
- * Shortens a list of examples for a message: "a, b, c and 2 more".
- */
 final class ExampleList
 {
     private function __construct()

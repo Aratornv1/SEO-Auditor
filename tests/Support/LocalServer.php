@@ -6,9 +6,6 @@ namespace Aratornv1\SeoChecker\Tests\Support;
 
 use RuntimeException;
 
-/**
- * Starts PHP's built-in web server on a free local port for integration tests.
- */
 final class LocalServer
 {
     /** @var resource|null */

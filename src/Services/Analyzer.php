@@ -12,12 +12,6 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use DOMXPath;
 use Throwable;
 
-/**
- * The audit engine (the Context in the Strategy pattern).
- *
- * It does not know any concrete rule and works only with RuleInterface.
- * A new rule is just a new class plus one addRule() call.
- */
 final class Analyzer
 {
     /** @var list<RuleInterface> */
@@ -37,7 +31,7 @@ final class Analyzer
     }
 
     /**
-     * @throws FetchException when the page cannot be downloaded
+     * @throws FetchException
      */
     public function analyze(string $url): AuditReport
     {
@@ -51,13 +45,8 @@ final class Analyzer
         return new AuditReport($url, $results);
     }
 
-    /**
-     * A failure in one rule must not break the whole audit, so an exception
-     * is converted into an outcome with the "error" status.
-     */
     private function runRule(RuleInterface $rule, DOMXPath $xpath): Outcome
     {
-        // Used in the report when getName() itself fails.
         $name = $rule::class;
 
         try {

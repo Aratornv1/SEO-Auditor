@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Http;
 
-/**
- * Reads raw HTTP header lines as produced by the PHP streams wrapper.
- *
- * When redirects are followed, the wrapper returns the header lines of every
- * hop one after another. Only the last response is relevant, otherwise a
- * header from an earlier hop (e.g. Content-Type of a 301) could be mistaken
- * for a header of the final page.
- */
 final class HttpHeaders
 {
     private function __construct()
@@ -19,9 +11,6 @@ final class HttpHeaders
     }
 
     /**
-     * Returns the header lines that belong to the final response
-     * (from the last status line to the end).
-     *
      * @param list<string> $lines
      *
      * @return list<string>
@@ -40,8 +29,6 @@ final class HttpHeaders
     }
 
     /**
-     * Status code of the final response, or 0 when there is no status line.
-     *
      * @param list<string> $lines
      */
     public static function statusCode(array $lines): int
@@ -56,8 +43,6 @@ final class HttpHeaders
     }
 
     /**
-     * Value of a header in the final response, or '' when it is absent.
-     *
      * @param list<string> $lines
      */
     public static function value(array $lines, string $name): string

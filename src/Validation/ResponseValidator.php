@@ -7,9 +7,6 @@ namespace Aratornv1\SeoChecker\Validation;
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Models\HttpResponse;
 
-/**
- * Checks that a received response is a web page that can be audited.
- */
 final class ResponseValidator
 {
     /**
@@ -25,11 +22,6 @@ final class ResponseValidator
         }
     }
 
-    /**
-     * Anything but 2xx is a failure: 4xx/5xx are errors, and a lingering 3xx
-     * means redirects ended without reaching a page. Status 0 means the
-     * response had no readable status line.
-     */
     private function assertSuccessfulStatus(string $url, int $status): void
     {
         if ($status < 200 || $status >= 300) {
@@ -39,10 +31,6 @@ final class ResponseValidator
         }
     }
 
-    /**
-     * A missing Content-Type is tolerated (some servers omit it). Only real
-     * web pages are accepted: feeds, SVG and other XML types are not.
-     */
     private function assertHtml(string $url, string $contentType): void
     {
         if ($contentType === '') {

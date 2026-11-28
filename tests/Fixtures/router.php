@@ -1,8 +1,5 @@
 <?php
 
-// Router script for PHP's built-in web server, used only by PageFetcherTest.
-// It emulates the HTTP situations the fetcher has to handle.
-
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $path = parse_url(is_string($uri) ? $uri : '/', PHP_URL_PATH);
 
@@ -56,7 +53,6 @@ switch ($path) {
         break;
 
     case '/huge':
-        // About 1.5 MiB: above a 1 MB limit, below the 2 MiB default.
         header('Content-Type: text/html');
         echo '<html lang="uk"><head><title>Huge page</title></head><body>' . str_repeat('x', 1_500_000) . '</body></html>';
         break;
@@ -68,7 +64,6 @@ switch ($path) {
         break;
 
     case '/cp1251-header':
-        // PHP would append "; charset=UTF-8" to text/* types by default.
         ini_set('default_charset', '');
         header('Content-Type: text/html; charset=windows-1251');
         echo mb_convert_encoding(
@@ -79,7 +74,6 @@ switch ($path) {
         break;
 
     case '/cp1251-meta':
-        // No charset in the HTTP header: only the <meta> tag declares the encoding.
         ini_set('default_charset', '');
         header('Content-Type: text/html');
         echo mb_convert_encoding(
@@ -100,7 +94,6 @@ switch ($path) {
         break;
 
     case '/drip':
-        // Sends one byte every half second: never idle for long, but never finishes quickly.
         header('Content-Type: text/html');
         for ($i = 0; $i < 12; $i++) {
             echo 'x';
