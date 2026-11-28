@@ -8,6 +8,7 @@ use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
@@ -25,7 +26,7 @@ use Throwable;
  */
 final class Cli
 {
-    /** @var Closure(int): HtmlProviderInterface builds the HTML source for a size limit in bytes */
+    /** @var Closure(ByteSize): HtmlProviderInterface builds the HTML source for a size limit */
     private readonly Closure $providerFactory;
 
     /** @var resource */
@@ -35,11 +36,11 @@ final class Cli
     private $err;
 
     /**
-     * @param string                                   $usage           help text, defined in bin/seo-check
-     * @param Closure(int): HtmlProviderInterface|null $providerFactory receives the --max-size limit in bytes
-     * @param resource|null                            $out             report stream, STDOUT by default
-     * @param resource|null                            $err             error stream, STDERR by default
-     * @param bool                                     $colorAllowed    false when not a terminal or NO_COLOR is set
+     * @param string                                        $usage           help text, defined in bin/seo-check
+     * @param Closure(ByteSize): HtmlProviderInterface|null $providerFactory receives the --max-size limit
+     * @param resource|null                                 $out             report stream, STDOUT by default
+     * @param resource|null                                 $err             error stream, STDERR by default
+     * @param bool                                          $colorAllowed    false for no terminal or NO_COLOR
      */
     public function __construct(
         private readonly string $usage,
@@ -54,9 +55,9 @@ final class Cli
     ) {
         // cURL is preferred; PHP streams are the fallback when the extension is missing.
         $this->providerFactory = $providerFactory
-            ?? static fn (int $maxBytes): HtmlProviderInterface => extension_loaded('curl')
-                ? new CurlPageFetcher(maxBytes: $maxBytes)
-                : new StreamPageFetcher(maxBytes: $maxBytes);
+            ?? static fn (ByteSize $maxSize): HtmlProviderInterface => extension_loaded('curl')
+                ? new CurlPageFetcher(maxSize: $maxSize)
+                : new StreamPageFetcher(maxSize: $maxSize);
         $this->out = $out ?? STDOUT;
         $this->err = $err ?? STDERR;
     }
@@ -88,7 +89,7 @@ final class Cli
         $view = $this->viewFactory->create($options, $this->colorAllowed);
 
         try {
-            $htmlProvider = ($this->providerFactory)($options->maxBytes);
+            $htmlProvider = ($this->providerFactory)($options->maxSize);
             $analyzer = $this->analyzerFactory->create($htmlProvider, $options->withExtraRules);
             $results = $analyzer->analyze($options->url);
 

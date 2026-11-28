@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\UsageException;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\OutputFormat;
 
 /**
@@ -19,11 +20,9 @@ final class OptionValidator
     /**
      * @param string $value --max-size in megabytes, decimals allowed
      *
-     * @return int the limit in bytes
-     *
      * @throws UsageException
      */
-    public function maxBytes(string $value): int
+    public function maxSize(string $value): ByteSize
     {
         if ($value === '') {
             throw new UsageException('Missing value for --max-size: expected a number of megabytes.');
@@ -39,7 +38,7 @@ final class OptionValidator
             ));
         }
 
-        return max(1, (int) round($megabytes * 1048576));
+        return ByteSize::fromMegabytes($megabytes);
     }
 
     /**

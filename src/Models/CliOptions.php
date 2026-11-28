@@ -11,7 +11,7 @@ final class CliOptions
 {
     public function __construct(
         public readonly string $url,
-        public readonly int $maxBytes,
+        public readonly ByteSize $maxSize,
         public readonly OutputFormat $format = OutputFormat::Text,
         public readonly bool $strict = false,
         public readonly bool $withExtraRules = false,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Services\Cli\Cli;
 use Aratornv1\SeoChecker\Tests\Support\StubHtmlProvider;
@@ -59,8 +60,8 @@ final class CliRunnerTest extends TestCase
     {
         $limit = null;
         $provider = $this->provider(['https://example.com' => $this->fixture('good.html')]);
-        $factory = static function (int $maxBytes) use (&$limit, $provider): HtmlProviderInterface {
-            $limit = $maxBytes;
+        $factory = static function (ByteSize $maxSize) use (&$limit, $provider): HtmlProviderInterface {
+            $limit = $maxSize->bytes;
 
             return $provider;
         };
@@ -234,12 +235,12 @@ final class CliRunnerTest extends TestCase
     }
 
     /**
-     * @return \Closure(int): HtmlProviderInterface
+     * @return \Closure(ByteSize): HtmlProviderInterface
      */
     private function failingFactory(): \Closure
     {
         // An Error, not an Exception: the catch-all must cover both.
-        return static fn (int $maxBytes): HtmlProviderInterface => throw new \Error('boom');
+        return static fn (ByteSize $maxSize): HtmlProviderInterface => throw new \Error('boom');
     }
 
     /**
@@ -259,7 +260,7 @@ final class CliRunnerTest extends TestCase
         self::assertIsResource($err);
 
         $provider ??= $this->provider([]);
-        $factory ??= static fn (int $maxBytes): HtmlProviderInterface => $provider;
+        $factory ??= static fn (ByteSize $maxSize): HtmlProviderInterface => $provider;
 
         $code = (new Cli(self::USAGE, $factory, $out, $err, $colorAllowed))->run($args);
 

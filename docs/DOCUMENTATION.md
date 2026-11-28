@@ -101,7 +101,7 @@ Every class has a single responsibility, and each folder is one layer:
 bin/seo-check        entry point: autoloader, terminal setup, help text
 src/
 ├── Interfaces/      all contracts: RuleInterface, HtmlProviderInterface, TransportInterface, ViewInterface
-├── Models/          data objects: Outcome, Status, OutputFormat, CliOptions, HttpResponse, ExitCode
+├── Models/          data objects: Outcome, Status, OutputFormat, ByteSize, CliOptions, HttpResponse, ExitCode
 ├── Exception/       FetchException, UsageException
 ├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, OptionValidator
 ├── View/            all rendering: ConsoleView (terminal), JsonView (--format=json), ViewFactory
@@ -214,7 +214,7 @@ A page fetcher (`CurlPageFetcher` or `StreamPageFetcher`) fetches the HTML by UR
 
 ## Limitations
 
-- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxBytes` constructor parameter of a page fetcher) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
+- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxSize` constructor parameter of a page fetcher, for example `new CurlPageFetcher(maxSize: ByteSize::fromMegabytes(5))`) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.

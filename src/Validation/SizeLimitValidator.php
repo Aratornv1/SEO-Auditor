@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
+use Aratornv1\SeoChecker\Models\ByteSize;
 
 /**
  * Keeps a response within the size limit. Transports call it while the body
@@ -13,13 +14,13 @@ use Aratornv1\SeoChecker\Exception\FetchException;
 final class SizeLimitValidator
 {
     public function __construct(
-        private readonly int $maxBytes,
+        private readonly ByteSize $maxSize,
     ) {
     }
 
     public function isExceeded(int $bytes): bool
     {
-        return $bytes > $this->maxBytes;
+        return $this->maxSize->isExceededBy($bytes);
     }
 
     /**
@@ -41,7 +42,7 @@ final class SizeLimitValidator
         return new FetchException(sprintf(
             'The response from %s exceeds the size limit (%s MB)',
             $url,
-            rtrim(rtrim(number_format($this->maxBytes / 1048576, 2, '.', ''), '0'), '.'),
+            rtrim(rtrim(number_format($this->maxSize->megabytes(), 2, '.', ''), '0'), '.'),
         ));
     }
 }

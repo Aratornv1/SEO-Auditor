@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Interfaces\TransportInterface;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\HttpResponse;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\SizeLimitValidator;
@@ -36,7 +37,7 @@ final class PageFetcherFactoryMethodTest extends TestCase
 
     public function testFactoryMethodReceivesTheSizeLimit(): void
     {
-        $fetcher = new class (maxBytes: 100) extends AbstractPageFetcher {
+        $fetcher = new class (maxSize: new ByteSize(100)) extends AbstractPageFetcher {
             public ?SizeLimitValidator $sizeLimit = null;
 
             protected function createTransport(

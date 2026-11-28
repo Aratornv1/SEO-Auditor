@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Services\Cli;
 
 use Aratornv1\SeoChecker\Exception\UsageException;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\OutputFormat;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
@@ -28,7 +29,7 @@ final class ArgumentParser
     public function parse(array $args): CliOptions
     {
         $url = null;
-        $maxBytes = AbstractPageFetcher::DEFAULT_MAX_BYTES;
+        $maxSize = new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES);
         $format = OutputFormat::Text;
         $strict = false;
         $withExtraRules = false;
@@ -60,7 +61,7 @@ final class ArgumentParser
             }
 
             if ($argument === '--max-size' || str_starts_with($argument, '--max-size=')) {
-                $maxBytes = $this->validator->maxBytes($this->readOptionValue($args, $index, '--max-size'));
+                $maxSize = $this->validator->maxSize($this->readOptionValue($args, $index, '--max-size'));
                 continue;
             }
 
@@ -73,7 +74,7 @@ final class ArgumentParser
                 case '-h':
                 case '--help':
                     // Help wins over everything that follows it.
-                    return new CliOptions(url: '', maxBytes: $maxBytes, help: true);
+                    return new CliOptions(url: '', maxSize: $maxSize, help: true);
                 case '--strict':
                     $strict = true;
                     break;
@@ -97,7 +98,7 @@ final class ArgumentParser
 
         return new CliOptions(
             url: $this->addDefaultScheme($url),
-            maxBytes: $maxBytes,
+            maxSize: $maxSize,
             format: $format,
             strict: $strict,
             withExtraRules: $withExtraRules,
