@@ -6,17 +6,10 @@ namespace Aratornv1\SeoChecker\Services\Support;
 
 final class Text
 {
-    public const BIDI_CONTROLS = '\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}';
-
     private const MAX_QUOTED_WIDTH = 120;
 
     private function __construct()
     {
-    }
-
-    public static function printable(string $text): string
-    {
-        return (string) preg_replace('/[\p{Cc}' . self::BIDI_CONTROLS . ']+/u', ' ', mb_scrub($text, 'UTF-8'));
     }
 
     public static function shorten(string $text): string

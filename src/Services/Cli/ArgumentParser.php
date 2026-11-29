@@ -7,7 +7,6 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
-use Aratornv1\SeoChecker\Models\OutputFormat;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Services\Support\Url;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
@@ -31,10 +30,7 @@ final class ArgumentParser
     {
         $this->rejectCredentials($args);
 
-        $url = null;
-        $maxSize = new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES);
-        $format = OutputFormat::Text;
-        $enabled = [];
+        $parsed = new ParsedArguments(new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES));
         $onlyUrlsLeft = false;
 
         for ($index = 0; $index < count($args); $index++) {
@@ -45,50 +41,71 @@ final class ArgumentParser
                 continue;
             }
 
-            $isOption = !$onlyUrlsLeft && str_starts_with($argument, '-');
-
-            if (!$isOption) {
-                if ($url !== null) {
-                    throw new UsageException("Only one URL can be checked at a time (got: {$url} and {$argument}).");
-                }
-                $url = $argument;
-                continue;
-            }
-
-            if ($argument === '--max-size' || str_starts_with($argument, '--max-size=')) {
-                $maxSize = $this->validator->maxSize($this->readOptionValue($args, $index, '--max-size'));
-                continue;
-            }
-
-            if ($argument === '--format' || str_starts_with($argument, '--format=')) {
-                $format = $this->validator->format($this->readOptionValue($args, $index, '--format'));
-                continue;
-            }
-
-            if (in_array($argument, self::FLAGS, true)) {
-                $enabled[$argument] = true;
+            if ($onlyUrlsLeft || !str_starts_with($argument, '-')) {
+                $parsed->addUrl($argument);
                 continue;
             }
 
             if ($argument === '-h' || $argument === '--help') {
-                return new CliOptions(url: '', maxSize: $maxSize, help: true);
+                return new CliOptions(url: '', maxSize: $parsed->maxSize, help: true);
             }
 
-            throw new UsageException("Unknown option: {$argument}", true);
+            $this->readOption($args, $index, $parsed);
         }
 
-        if ($url === null) {
-            throw new UsageException('', true);
+        return $this->createOptions($parsed);
+    }
+
+    /**
+     * @param list<string> $args
+     *
+     * @throws UsageException
+     */
+    private function readOption(array $args, int &$index, ParsedArguments $parsed): void
+    {
+        $argument = $args[$index];
+
+        if (in_array($argument, self::FLAGS, true)) {
+            $parsed->enable($argument);
+
+            return;
         }
+
+        if ($this->isValueOption($argument, '--max-size')) {
+            $parsed->maxSize = $this->validator->maxSize($this->readOptionValue($args, $index, '--max-size'));
+
+            return;
+        }
+
+        if ($this->isValueOption($argument, '--format')) {
+            $parsed->format = $this->validator->format($this->readOptionValue($args, $index, '--format'));
+
+            return;
+        }
+
+        throw new UsageException("Unknown option: {$argument}", true);
+    }
+
+    private function isValueOption(string $argument, string $name): bool
+    {
+        return $argument === $name || str_starts_with($argument, $name . '=');
+    }
+
+    /**
+     * @throws UsageException
+     */
+    private function createOptions(ParsedArguments $parsed): CliOptions
+    {
+        $url = $parsed->url() ?? throw new UsageException('', true);
 
         return new CliOptions(
             url: $this->addDefaultScheme($url),
-            maxSize: $maxSize,
-            format: $format,
-            strict: isset($enabled['--strict']),
-            withExtraRules: isset($enabled['--extra-rules']),
-            useEmoji: !isset($enabled['--no-emoji']),
-            useColor: !isset($enabled['--no-color']),
+            maxSize: $parsed->maxSize,
+            format: $parsed->format,
+            strict: $parsed->isEnabled('--strict'),
+            withExtraRules: $parsed->isEnabled('--extra-rules'),
+            useEmoji: !$parsed->isEnabled('--no-emoji'),
+            useColor: !$parsed->isEnabled('--no-color'),
         );
     }
 

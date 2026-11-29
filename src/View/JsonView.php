@@ -7,7 +7,7 @@ namespace Aratornv1\SeoChecker\View;
 use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
-use Aratornv1\SeoChecker\Services\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\OutputSanitizer;
 
 final class JsonView implements ViewInterface
 {
@@ -39,15 +39,6 @@ final class JsonView implements ViewInterface
      */
     private function encode(array $data): string
     {
-        return $this->escapeTerminalControls(json_encode($data, self::FLAGS)) . PHP_EOL;
-    }
-
-    private function escapeTerminalControls(string $json): string
-    {
-        return (string) preg_replace_callback(
-            '/[\x{7F}-\x{9F}' . Text::BIDI_CONTROLS . ']/u',
-            static fn (array $match): string => sprintf('\u%04x', mb_ord($match[0], 'UTF-8')),
-            $json,
-        );
+        return OutputSanitizer::escapeJsonControls(json_encode($data, self::FLAGS)) . PHP_EOL;
     }
 }
