@@ -13,14 +13,11 @@ use DOMXPath;
 
 final class MetaDescriptionRule implements RuleInterface
 {
-    private readonly MetaTagReader $meta;
-
     public function __construct(
         private readonly int $minLength = 70,
         private readonly int $maxLength = 160,
-        ?MetaTagReader $meta = null,
+        private readonly MetaTagReader $meta = new MetaTagReader(),
     ) {
-        $this->meta = $meta ?? new MetaTagReader();
     }
 
     public function getName(): string

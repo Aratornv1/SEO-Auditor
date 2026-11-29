@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Models;
 
-final class Outcome
+final readonly class Outcome
 {
     public function __construct(
-        public readonly Status $status,
-        public readonly string $message,
-        public readonly string $ruleName = '',
+        public Status $status,
+        public string $message,
+        public string $ruleName = '',
     ) {
     }
 

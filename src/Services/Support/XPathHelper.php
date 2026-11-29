@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Support;
 
+use DOMElement;
 use DOMNode;
 use DOMXPath;
 
@@ -14,6 +15,38 @@ final class XPathHelper
 
     private function __construct()
     {
+    }
+
+    /**
+     * @return list<DOMElement>
+     */
+    public static function elements(DOMXPath $xpath, string $expression): array
+    {
+        return self::nodes($xpath, $expression, DOMElement::class);
+    }
+
+    /**
+     * @template T of DOMNode
+     *
+     * @param class-string<T> $type
+     *
+     * @return list<T>
+     */
+    public static function nodes(DOMXPath $xpath, string $expression, string $type): array
+    {
+        $found = $xpath->query($expression);
+        if ($found === false) {
+            return [];
+        }
+
+        $nodes = [];
+        foreach ($found as $node) {
+            if ($node instanceof $type) {
+                $nodes[] = $node;
+            }
+        }
+
+        return $nodes;
     }
 
     public static function lowercaseExpression(string $expression): string

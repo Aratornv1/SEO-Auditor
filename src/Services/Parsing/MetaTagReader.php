@@ -38,18 +38,9 @@ final class MetaTagReader
 
         $query = sprintf("//meta[%s = '%s']", XPathHelper::lowercaseExpression('@' . $attribute), $key);
 
-        $nodes = $xpath->query($query);
-        if ($nodes === false) {
-            return [];
-        }
-
-        $contents = [];
-        foreach ($nodes as $node) {
-            if ($node instanceof DOMElement) {
-                $contents[] = $node->getAttribute('content');
-            }
-        }
-
-        return $contents;
+        return array_map(
+            static fn (DOMElement $tag): string => $tag->getAttribute('content'),
+            XPathHelper::elements($xpath, $query),
+        );
     }
 }

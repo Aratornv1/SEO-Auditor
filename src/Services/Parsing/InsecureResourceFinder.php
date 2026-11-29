@@ -51,16 +51,7 @@ final class InsecureResourceFinder
         $urls = [];
 
         foreach ($queries as $query) {
-            $attributes = $xpath->query($query);
-            if ($attributes === false) {
-                continue;
-            }
-
-            foreach ($attributes as $attribute) {
-                if (!$attribute instanceof DOMAttr) {
-                    continue;
-                }
-
+            foreach (XPathHelper::nodes($xpath, $query, DOMAttr::class) as $attribute) {
                 foreach ($this->extractUrls($attribute) as $url) {
                     if (preg_match('#^http://#i', $url) === 1) {
                         $urls[$url] = true;

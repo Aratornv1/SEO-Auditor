@@ -13,24 +13,6 @@ use Aratornv1\SeoChecker\Services\Support\Text;
 
 final class ConsoleView implements ViewInterface
 {
-    private const ICONS = [
-        'success' => '✅',
-        'warning' => '⚠️ ',
-        'error' => '❌',
-    ];
-
-    private const PLAIN_LABELS = [
-        'success' => '[ OK ]',
-        'warning' => '[WARN]',
-        'error' => '[FAIL]',
-    ];
-
-    private const COLORS = [
-        'success' => "\033[32m",
-        'warning' => "\033[33m",
-        'error' => "\033[31m",
-    ];
-
     private const COLOR_RESET = "\033[0m";
 
     public function __construct(
@@ -105,14 +87,41 @@ final class ConsoleView implements ViewInterface
 
     private function marker(Status $status): string
     {
-        $marker = $this->useEmoji ? self::ICONS[$status->value] : self::PLAIN_LABELS[$status->value];
+        $marker = $this->useEmoji ? $this->icon($status) : $this->plainLabel($status);
 
         return $this->colorize($marker, $status);
     }
 
     private function summaryLabel(Status $status): string
     {
-        return $this->useEmoji ? trim(self::ICONS[$status->value]) : strtolower($status->value);
+        return $this->useEmoji ? trim($this->icon($status)) : strtolower($status->value);
+    }
+
+    private function icon(Status $status): string
+    {
+        return match ($status) {
+            Status::Success => '✅',
+            Status::Warning => '⚠️ ',
+            Status::Error => '❌',
+        };
+    }
+
+    private function plainLabel(Status $status): string
+    {
+        return match ($status) {
+            Status::Success => '[ OK ]',
+            Status::Warning => '[WARN]',
+            Status::Error => '[FAIL]',
+        };
+    }
+
+    private function color(Status $status): string
+    {
+        return match ($status) {
+            Status::Success => "\033[32m",
+            Status::Warning => "\033[33m",
+            Status::Error => "\033[31m",
+        };
     }
 
     private function colorize(string $text, Status $status): string
@@ -121,7 +130,7 @@ final class ConsoleView implements ViewInterface
             return $text;
         }
 
-        return self::COLORS[$status->value] . $text . self::COLOR_RESET;
+        return $this->color($status) . $text . self::COLOR_RESET;
     }
 
     private function pad(string $text, int $width): string

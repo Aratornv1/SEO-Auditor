@@ -14,11 +14,9 @@ final class OpenGraphRule implements RuleInterface
 {
     private const REQUIRED_TAGS = ['og:title', 'og:description', 'og:image'];
 
-    private readonly MetaTagReader $meta;
-
-    public function __construct(?MetaTagReader $meta = null)
-    {
-        $this->meta = $meta ?? new MetaTagReader();
+    public function __construct(
+        private readonly MetaTagReader $meta = new MetaTagReader(),
+    ) {
     }
 
     public function getName(): string

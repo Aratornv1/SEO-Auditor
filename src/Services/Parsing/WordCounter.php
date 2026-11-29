@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Services\Parsing;
 
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMText;
 use DOMXPath;
 
@@ -16,16 +17,9 @@ final class WordCounter
 
     public function count(DOMXPath $xpath): int
     {
-        $nodes = $xpath->query(self::VISIBLE_TEXT);
-        if ($nodes === false) {
-            return 0;
-        }
-
         $text = '';
-        foreach ($nodes as $node) {
-            if ($node instanceof DOMText) {
-                $text .= ' ' . $node->data;
-            }
+        foreach (XPathHelper::nodes($xpath, self::VISIBLE_TEXT, DOMText::class) as $node) {
+            $text .= ' ' . $node->data;
         }
 
         $count = preg_match_all(self::WORD, $text);

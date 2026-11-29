@@ -17,14 +17,10 @@ final class CanonicalRule implements RuleInterface
 {
     private const MAX_LISTED_URLS = 3;
 
-    private readonly MetaTagReader $meta;
-
-    private readonly CanonicalLinkFinder $links;
-
-    public function __construct(?MetaTagReader $meta = null, ?CanonicalLinkFinder $links = null)
-    {
-        $this->meta = $meta ?? new MetaTagReader();
-        $this->links = $links ?? new CanonicalLinkFinder();
+    public function __construct(
+        private readonly MetaTagReader $meta = new MetaTagReader(),
+        private readonly CanonicalLinkFinder $links = new CanonicalLinkFinder(),
+    ) {
     }
 
     public function getName(): string

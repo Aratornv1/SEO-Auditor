@@ -9,7 +9,6 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMElement;
-use DOMNode;
 use DOMXPath;
 
 final class H1Rule implements RuleInterface
@@ -23,18 +22,14 @@ final class H1Rule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $headings = $xpath->query('//h1');
+        $headings = XPathHelper::elements($xpath, '//h1');
 
-        if ($headings === false || $headings->length === 0) {
+        if ($headings === []) {
             return Outcome::error('The page has no <h1>');
         }
 
         $names = [];
         foreach ($headings as $heading) {
-            if (!$heading instanceof DOMElement) {
-                continue;
-            }
-
             $name = $this->accessibleName($xpath, $heading);
             if ($name !== '') {
                 $names[] = $name;
@@ -45,18 +40,18 @@ final class H1Rule implements RuleInterface
             return Outcome::error('The <h1> tag is empty (no text and no alt on an image inside it)');
         }
 
-        if ($headings->length > 1) {
+        if (count($headings) > 1) {
             return Outcome::warning(sprintf(
                 'Found %d %s, there should be only one',
-                $headings->length,
-                Text::plural($headings->length, '<h1> tag', '<h1> tags'),
+                count($headings),
+                Text::plural(count($headings), '<h1> tag', '<h1> tags'),
             ));
         }
 
         return Outcome::success(sprintf('One <h1>: "%s"', mb_strimwidth($names[0], 0, self::PREVIEW_LENGTH, '…')));
     }
 
-    private function accessibleName(DOMXPath $xpath, DOMNode $heading): string
+    private function accessibleName(DOMXPath $xpath, DOMElement $heading): string
     {
         $text = Text::normalize($heading->textContent);
 
