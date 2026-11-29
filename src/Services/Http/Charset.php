@@ -31,7 +31,7 @@ final class Charset
         $charset = CharsetDetector::detect($body, $contentType);
 
         if ($charset === null) {
-            return mb_check_encoding($body, 'UTF-8') ? $body : (self::convert($body, 'Windows-1252') ?? $body);
+            return self::convertUndeclared($body);
         }
 
         $normalized = strtolower($charset);
@@ -45,6 +45,15 @@ final class Charset
         }
 
         return self::convert($body, $charset) ?? $body;
+    }
+
+    private static function convertUndeclared(string $body): string
+    {
+        if (mb_check_encoding($body, 'UTF-8')) {
+            return $body;
+        }
+
+        return self::convert($body, 'Windows-1252') ?? $body;
     }
 
     private static function convert(string $body, string $from): ?string

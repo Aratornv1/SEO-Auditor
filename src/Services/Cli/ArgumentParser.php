@@ -15,6 +15,8 @@ use Aratornv1\SeoChecker\Validation\UrlValidator;
 
 final class ArgumentParser
 {
+    private const FLAGS = ['--strict', '--extra-rules', '--no-emoji', '--no-color'];
+
     public function __construct(
         private readonly OptionValidator $validator = new OptionValidator(),
     ) {
@@ -32,10 +34,7 @@ final class ArgumentParser
         $url = null;
         $maxSize = new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES);
         $format = OutputFormat::Text;
-        $strict = false;
-        $withExtraRules = false;
-        $useEmoji = true;
-        $useColor = true;
+        $enabled = [];
         $onlyUrlsLeft = false;
 
         for ($index = 0; $index < count($args); $index++) {
@@ -66,25 +65,16 @@ final class ArgumentParser
                 continue;
             }
 
-            switch ($argument) {
-                case '-h':
-                case '--help':
-                    return new CliOptions(url: '', maxSize: $maxSize, help: true);
-                case '--strict':
-                    $strict = true;
-                    break;
-                case '--extra-rules':
-                    $withExtraRules = true;
-                    break;
-                case '--no-emoji':
-                    $useEmoji = false;
-                    break;
-                case '--no-color':
-                    $useColor = false;
-                    break;
-                default:
-                    throw new UsageException("Unknown option: {$argument}", true);
+            if (in_array($argument, self::FLAGS, true)) {
+                $enabled[$argument] = true;
+                continue;
             }
+
+            if ($argument === '-h' || $argument === '--help') {
+                return new CliOptions(url: '', maxSize: $maxSize, help: true);
+            }
+
+            throw new UsageException("Unknown option: {$argument}", true);
         }
 
         if ($url === null) {
@@ -95,10 +85,10 @@ final class ArgumentParser
             url: $this->addDefaultScheme($url),
             maxSize: $maxSize,
             format: $format,
-            strict: $strict,
-            withExtraRules: $withExtraRules,
-            useEmoji: $useEmoji,
-            useColor: $useColor,
+            strict: isset($enabled['--strict']),
+            withExtraRules: isset($enabled['--extra-rules']),
+            useEmoji: !isset($enabled['--no-emoji']),
+            useColor: !isset($enabled['--no-color']),
         );
     }
 

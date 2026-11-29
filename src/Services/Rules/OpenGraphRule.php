@@ -36,9 +36,10 @@ final class OpenGraphRule implements RuleInterface
 
             if ($value === null) {
                 $missing[] = $property;
-            } else {
-                $values[$property] = $value;
+                continue;
             }
+
+            $values[$property] = $value;
         }
 
         if (count($missing) === count(self::REQUIRED_TAGS)) {
