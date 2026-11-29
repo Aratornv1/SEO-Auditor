@@ -44,7 +44,9 @@ Then run `composer update aratornv1/seo-checker`. Composer creates a symlink to 
 php bin/seo-check https://example.com
 ```
 
-On Linux/macOS the file is executable, so you can also run it as `./bin/seo-check https://example.com`. The scheme is optional: `seo-check example.com` automatically becomes `https://example.com`. One address is checked per run: a second URL causes an error. To pass an address that starts with `-`, put `--` before it.
+On Linux/macOS the file is executable, so you can also run it as `./bin/seo-check https://example.com`. The scheme is optional: `seo-check example.com` automatically becomes `https://example.com`. One address is checked per run: a second URL causes an error. To pass an address that starts with `-`, put `--` before it. Addresses with credentials (`https://user:password@host`) are rejected, so a password never ends up in a report or a CI log.
+
+Text taken from a page or a server is made safe to print: the terminal report replaces control and text-direction characters with a space, JSON output escapes them, and long URLs and attribute values quoted in messages are shortened with `…`.
 
 | Option | Purpose |
 |--------|---------|
@@ -219,6 +221,9 @@ A page fetcher (`CurlPageFetcher` or `StreamPageFetcher`) fetches the HTML by UR
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.
 - The rules don't evaluate content quality, speed, or external links.
+- **No SSRF protection.** Any HTTP(S) address is requested, including loopback, private network and cloud metadata addresses, and a public page can redirect to one. This is intended for auditing local sites from the command line. Do not pass addresses from untrusted users to the package, for example in a web service, without your own network restrictions.
+- Redirects from `https://` to `http://` are followed, and the report shows the address you entered, not the final one.
+- Without the `curl` extension the time limit does not cover redirects and response headers as a whole: a server that sends headers slowly can keep a request open longer than the limit.
 
 ## Tests
 

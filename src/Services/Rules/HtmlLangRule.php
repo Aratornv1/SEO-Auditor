@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
@@ -29,10 +30,10 @@ final class HtmlLangRule implements RuleInterface
         if (preg_match(self::LANG_PATTERN, $lang) !== 1) {
             return Outcome::warning(sprintf(
                 'Invalid value lang="%s" (expected, for example, "en" or "en-US")',
-                $lang,
+                Text::shorten($lang),
             ));
         }
 
-        return Outcome::success(sprintf('The page language is set: lang="%s"', $lang));
+        return Outcome::success(sprintf('The page language is set: lang="%s"', Text::shorten($lang)));
     }
 }

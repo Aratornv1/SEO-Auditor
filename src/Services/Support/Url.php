@@ -15,6 +15,11 @@ final class Url
         return preg_match('#^https?://[^\s/]+#i', $url) === 1;
     }
 
+    public static function hasCredentials(string $url): bool
+    {
+        return preg_match('#^\s*(?:[a-z][a-z0-9+.-]*:[/\\\\]*)?[^/?\#]*@#i', $url) === 1;
+    }
+
     public static function normalize(string $url): string
     {
         $parts = parse_url($url);

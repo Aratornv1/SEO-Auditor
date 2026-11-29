@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Models\HttpResponse;
+use Aratornv1\SeoChecker\Services\Support\Text;
 
 final class ResponseValidator
 {
@@ -38,7 +39,11 @@ final class ResponseValidator
         }
 
         if (preg_match('#^\s*(text/html|application/xhtml\+xml)\s*(;|$)#i', $contentType) !== 1) {
-            throw new FetchException(sprintf('%s is not an HTML page (Content-Type: %s)', $url, $contentType));
+            throw new FetchException(sprintf(
+                '%s is not an HTML page (Content-Type: %s)',
+                $url,
+                Text::shorten($contentType),
+            ));
         }
     }
 }
