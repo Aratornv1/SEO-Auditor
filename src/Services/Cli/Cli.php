@@ -58,6 +58,20 @@ final class Cli
     public function run(array $args): int
     {
         try {
+            return $this->execute($args);
+        } catch (Throwable $exception) {
+            fwrite($this->err, $this->describeUnexpected($exception) . PHP_EOL);
+
+            return ExitCode::INTERNAL;
+        }
+    }
+
+    /**
+     * @param list<string> $args
+     */
+    private function execute(array $args): int
+    {
+        try {
             $options = $this->parser->parse($args);
         } catch (UsageException $exception) {
             return $this->reportUsageError($exception);
@@ -87,10 +101,15 @@ final class Cli
         } catch (FetchException $exception) {
             return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
         } catch (Throwable $exception) {
-            $message = 'Unexpected error: ' . $exception->getMessage();
+            $message = $this->describeUnexpected($exception);
 
             return $this->reportFailure($options, $view, $message, ExitCode::INTERNAL);
         }
+    }
+
+    private function describeUnexpected(Throwable $exception): string
+    {
+        return 'Unexpected error: ' . $exception->getMessage();
     }
 
     private function reportFailure(CliOptions $options, ViewInterface $view, string $message, int $exitCode): int
