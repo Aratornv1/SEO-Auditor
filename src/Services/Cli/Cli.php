@@ -99,13 +99,18 @@ final class Cli
             fwrite($this->out, $view->render($report));
 
             return $this->exitCodes->resolve($report->results, $options->strict);
-        } catch (FetchException $exception) {
-            return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
         } catch (Throwable $exception) {
-            $message = $this->describeUnexpected($exception);
-
-            return $this->reportFailure($options, $view, $message, ExitCode::INTERNAL);
+            return $this->reportAuditError($options, $view, $exception);
         }
+    }
+
+    private function reportAuditError(CliOptions $options, ViewInterface $view, Throwable $exception): int
+    {
+        if ($exception instanceof FetchException) {
+            return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
+        }
+
+        return $this->reportFailure($options, $view, $this->describeUnexpected($exception), ExitCode::INTERNAL);
     }
 
     private function describeUnexpected(Throwable $exception): string

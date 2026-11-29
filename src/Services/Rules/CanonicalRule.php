@@ -36,6 +36,16 @@ final class CanonicalRule implements RuleInterface
     {
         $links = $this->links->find($xpath);
 
+        return $this->checkDeclarations($links)
+            ?? $this->checkHref($links[0])
+            ?? $this->compareWithOgUrl($links[0], $this->findOgUrl($xpath));
+    }
+
+    /**
+     * @param list<string> $links
+     */
+    private function checkDeclarations(array $links): ?Outcome
+    {
         if ($links === []) {
             return Outcome::warning('The <link rel="canonical"> tag is missing');
         }
@@ -53,8 +63,11 @@ final class CanonicalRule implements RuleInterface
             return Outcome::warning(sprintf('The canonical tag is duplicated (found %d)', count($links)));
         }
 
-        $href = $unique[0];
+        return null;
+    }
 
+    private function checkHref(string $href): ?Outcome
+    {
         if ($href === '') {
             return Outcome::error('The canonical href attribute is empty');
         }
@@ -63,8 +76,11 @@ final class CanonicalRule implements RuleInterface
             return Outcome::warning(sprintf('Canonical must be an absolute URL, currently: %s', Text::shorten($href)));
         }
 
-        $ogUrl = $this->findOgUrl($xpath);
+        return null;
+    }
 
+    private function compareWithOgUrl(string $href, ?string $ogUrl): Outcome
+    {
         if ($ogUrl !== null && Url::normalize($ogUrl) !== Url::normalize($href)) {
             return Outcome::warning(sprintf(
                 'Canonical (%s) and og:url (%s) point to different URLs; '
