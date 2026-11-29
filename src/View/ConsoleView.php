@@ -9,7 +9,7 @@ use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\ResultSummary;
-use Aratornv1\SeoChecker\Services\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\OutputSanitizer;
 
 final class ConsoleView implements ViewInterface
 {
@@ -26,7 +26,7 @@ final class ConsoleView implements ViewInterface
     {
         $lines = [
             '',
-            'SEO audit: ' . Text::printable($report->url),
+            'SEO audit: ' . OutputSanitizer::printable($report->url),
             '',
             ...$this->resultLines($report->results),
             '',
@@ -39,7 +39,7 @@ final class ConsoleView implements ViewInterface
 
     public function renderError(string $url, string $message): string
     {
-        return Text::printable($message) . PHP_EOL;
+        return OutputSanitizer::printable($message) . PHP_EOL;
     }
 
     /**
@@ -51,7 +51,7 @@ final class ConsoleView implements ViewInterface
     {
         $nameWidth = 0;
         foreach ($results as $result) {
-            $nameWidth = max($nameWidth, mb_strlen(Text::printable($result->ruleName)));
+            $nameWidth = max($nameWidth, mb_strlen(OutputSanitizer::printable($result->ruleName)));
         }
 
         $lines = [];
@@ -59,8 +59,8 @@ final class ConsoleView implements ViewInterface
             $lines[] = sprintf(
                 ' %s %s  %s',
                 $this->marker($result->status),
-                $this->pad(Text::printable($result->ruleName), $nameWidth),
-                Text::printable($result->message),
+                $this->pad(OutputSanitizer::printable($result->ruleName), $nameWidth),
+                OutputSanitizer::printable($result->message),
             );
         }
 

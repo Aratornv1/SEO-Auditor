@@ -12,7 +12,7 @@ use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
-use Aratornv1\SeoChecker\Services\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\OutputSanitizer;
 use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
 use Throwable;
@@ -57,7 +57,7 @@ final class Cli
         try {
             return $this->execute($args);
         } catch (Throwable $exception) {
-            fwrite($this->err, Text::printable($this->describeUnexpected($exception)) . PHP_EOL);
+            fwrite($this->err, OutputSanitizer::printable($this->describeUnexpected($exception)) . PHP_EOL);
 
             return ExitCode::INTERNAL;
         }
@@ -124,7 +124,7 @@ final class Cli
     private function reportUsageError(UsageException $exception): int
     {
         if ($exception->getMessage() !== '') {
-            fwrite($this->err, Text::printable($exception->getMessage()) . PHP_EOL);
+            fwrite($this->err, OutputSanitizer::printable($exception->getMessage()) . PHP_EOL);
         }
         if ($exception->showUsage) {
             fwrite($this->out, $this->usage);

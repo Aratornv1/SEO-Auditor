@@ -111,11 +111,11 @@ src/
     ├── Analyzer.php        core: addRule(), HTML loading, running the rules
     ├── XPathFactory.php    HTML → DOMXPath
     ├── ResultSummary.php   counts results by status
-    ├── Cli/                one command line run: Cli, ArgumentParser, AnalyzerFactory, ExitCodeResolver
+    ├── Cli/                one command line run: Cli, ArgumentParser, ParsedArguments, AnalyzerFactory, ExitCodeResolver
     ├── Http/               PageFetcherFactory, AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
-    └── Support/            small shared helpers: Text, Url, ExampleList, LengthCheck, XPathHelper
+    └── Support/            small shared helpers: Text, OutputSanitizer, Url, ExampleList, LengthCheck, XPathHelper
 ```
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
