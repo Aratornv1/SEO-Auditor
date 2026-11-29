@@ -9,7 +9,9 @@ use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\OutputFormat;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
+use Aratornv1\SeoChecker\Services\Support\Url;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
+use Aratornv1\SeoChecker\Validation\UrlValidator;
 
 final class ArgumentParser
 {
@@ -25,6 +27,8 @@ final class ArgumentParser
      */
     public function parse(array $args): CliOptions
     {
+        $this->rejectCredentials($args);
+
         $url = null;
         $maxSize = new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES);
         $format = OutputFormat::Text;
@@ -96,6 +100,23 @@ final class ArgumentParser
             useEmoji: $useEmoji,
             useColor: $useColor,
         );
+    }
+
+    /**
+     * @param list<string> $args
+     *
+     * @throws UsageException
+     */
+    private function rejectCredentials(array $args): void
+    {
+        foreach ($args as $argument) {
+            $isOptionWithValue = str_starts_with($argument, '-') && str_contains($argument, '=');
+            $value = $isOptionWithValue ? explode('=', $argument, 2)[1] : $argument;
+
+            if (Url::hasCredentials($value)) {
+                throw new UsageException(UrlValidator::CREDENTIALS_REJECTED);
+            }
+        }
     }
 
     /**

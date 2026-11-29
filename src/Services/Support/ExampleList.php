@@ -15,7 +15,7 @@ final class ExampleList
      */
     public static function format(array $items, int $limit): string
     {
-        $shown = implode(', ', array_slice($items, 0, $limit));
+        $shown = implode(', ', array_map(Text::shorten(...), array_slice($items, 0, $limit)));
         $rest = count($items) - $limit;
 
         return $rest > 0 ? sprintf('%s and %d more', $shown, $rest) : $shown;

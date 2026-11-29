@@ -9,6 +9,7 @@ use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\ResultSummary;
+use Aratornv1\SeoChecker\Services\Support\Text;
 
 final class ConsoleView implements ViewInterface
 {
@@ -43,7 +44,7 @@ final class ConsoleView implements ViewInterface
     {
         $lines = [
             '',
-            'SEO audit: ' . $report->url,
+            'SEO audit: ' . Text::printable($report->url),
             '',
             ...$this->resultLines($report->results),
             '',
@@ -56,7 +57,7 @@ final class ConsoleView implements ViewInterface
 
     public function renderError(string $url, string $message): string
     {
-        return $message . PHP_EOL;
+        return Text::printable($message) . PHP_EOL;
     }
 
     /**
@@ -68,7 +69,7 @@ final class ConsoleView implements ViewInterface
     {
         $nameWidth = 0;
         foreach ($results as $result) {
-            $nameWidth = max($nameWidth, mb_strlen($result->ruleName));
+            $nameWidth = max($nameWidth, mb_strlen(Text::printable($result->ruleName)));
         }
 
         $lines = [];
@@ -76,8 +77,8 @@ final class ConsoleView implements ViewInterface
             $lines[] = sprintf(
                 ' %s %s  %s',
                 $this->marker($result->status),
-                $this->pad($result->ruleName, $nameWidth),
-                $result->message,
+                $this->pad(Text::printable($result->ruleName), $nameWidth),
+                Text::printable($result->message),
             );
         }
 

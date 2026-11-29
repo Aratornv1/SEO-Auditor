@@ -60,7 +60,7 @@ final class CanonicalRule implements RuleInterface
         }
 
         if (!Url::isAbsoluteHttp($href)) {
-            return Outcome::warning(sprintf('Canonical must be an absolute URL, currently: %s', $href));
+            return Outcome::warning(sprintf('Canonical must be an absolute URL, currently: %s', Text::shorten($href)));
         }
 
         $ogUrl = $this->findOgUrl($xpath);
@@ -69,14 +69,14 @@ final class CanonicalRule implements RuleInterface
             return Outcome::warning(sprintf(
                 'Canonical (%s) and og:url (%s) point to different URLs; '
                 . 'canonical is treated as the main one, align og:url',
-                $href,
-                $ogUrl,
+                Text::shorten($href),
+                Text::shorten($ogUrl),
             ));
         }
 
         return Outcome::success($ogUrl !== null
-            ? sprintf('Canonical points to %s (matches og:url)', $href)
-            : sprintf('Canonical points to %s', $href));
+            ? sprintf('Canonical points to %s (matches og:url)', Text::shorten($href))
+            : sprintf('Canonical points to %s', Text::shorten($href)));
     }
 
     private function findOgUrl(DOMXPath $xpath): ?string
