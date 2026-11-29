@@ -8,9 +8,6 @@ use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\XPathFactory;
 
-/**
- * Helper for rule tests: runs a rule against an HTML string.
- */
 trait RunsRules
 {
     private function runRule(RuleInterface $rule, string $html): Outcome

@@ -11,9 +11,6 @@ use Aratornv1\SeoChecker\Models\OutputFormat;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
-/**
- * Turns the command line arguments into CliOptions.
- */
 final class ArgumentParser
 {
     public function __construct(
@@ -22,7 +19,7 @@ final class ArgumentParser
     }
 
     /**
-     * @param list<string> $args command line arguments without the script name
+     * @param list<string> $args
      *
      * @throws UsageException
      */
@@ -37,13 +34,9 @@ final class ArgumentParser
         $useColor = true;
         $onlyUrlsLeft = false;
 
-        // Walk through the CLI arguments: anything that is not an option is the URL,
-        // options (--max-size, --format, ...) set the flags. A plain index loop is
-        // used so "--max-size 3" can consume the next argument via $index++.
         for ($index = 0; $index < count($args); $index++) {
             $argument = $args[$index];
 
-            // "--" ends option parsing, so a URL that starts with "-" can still be passed.
             if (!$onlyUrlsLeft && $argument === '--') {
                 $onlyUrlsLeft = true;
                 continue;
@@ -52,7 +45,6 @@ final class ArgumentParser
             $isOption = !$onlyUrlsLeft && str_starts_with($argument, '-');
 
             if (!$isOption) {
-                // A second positional argument is an error, not a silent override.
                 if ($url !== null) {
                     throw new UsageException("Only one URL can be checked at a time (got: {$url} and {$argument}).");
                 }
@@ -73,7 +65,6 @@ final class ArgumentParser
             switch ($argument) {
                 case '-h':
                 case '--help':
-                    // Help wins over everything that follows it.
                     return new CliOptions(url: '', maxSize: $maxSize, help: true);
                 case '--strict':
                     $strict = true;
@@ -108,11 +99,6 @@ final class ArgumentParser
     }
 
     /**
-     * Reads the value of an option given as "--name=value" or "--name value".
-     *
-     * In the second form the next argument is consumed (via $index), unless it is
-     * missing or is another option: then '' is returned and nothing is consumed.
-     *
      * @param list<string> $args
      */
     private function readOptionValue(array $args, int &$index, string $name): string
@@ -123,7 +109,6 @@ final class ArgumentParser
 
         $next = $args[$index + 1] ?? '';
 
-        // Do not swallow the next token when it is another option.
         if ($next === '' || str_starts_with($next, '-')) {
             return '';
         }
@@ -133,9 +118,6 @@ final class ArgumentParser
         return $next;
     }
 
-    /**
-     * Allows "example.com" without a scheme.
-     */
     private function addDefaultScheme(string $url): string
     {
         return preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) === 1 ? $url : 'https://' . $url;

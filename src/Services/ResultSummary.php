@@ -8,9 +8,6 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Models\StatusSummary;
 
-/**
- * Counts the results of an audit by status.
- */
 final class ResultSummary
 {
     /**

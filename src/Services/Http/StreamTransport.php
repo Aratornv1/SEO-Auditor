@@ -9,12 +9,8 @@ use Aratornv1\SeoChecker\Interfaces\TransportInterface;
 use Aratornv1\SeoChecker\Models\HttpResponse;
 use Aratornv1\SeoChecker\Validation\SizeLimitValidator;
 
-/**
- * Sends the request with PHP streams, for installations without cURL.
- */
 final class StreamTransport implements TransportInterface
 {
-    // Chunk size of one read; the deadline is checked between chunks.
     private const READ_CHUNK = 8192;
 
     /**
@@ -29,8 +25,6 @@ final class StreamTransport implements TransportInterface
 
     public function request(string $url): HttpResponse
     {
-        // The "timeout" context option is an idle timeout per read, not a total
-        // one, so a total deadline is enforced manually in the read loop.
         $deadline = microtime(true) + $this->timeoutSeconds;
 
         $stream = @fopen($url, 'rb', false, $this->createContext());
@@ -67,7 +61,6 @@ final class StreamTransport implements TransportInterface
                 'follow_location' => 1,
                 'max_redirects' => self::MAX_REDIRECTS,
                 'user_agent' => $this->userAgent,
-                // Read the body even on 4xx/5xx so the status can be reported.
                 'ignore_errors' => true,
                 'header' => "Accept: text/html,application/xhtml+xml\r\n",
             ],
@@ -87,7 +80,6 @@ final class StreamTransport implements TransportInterface
                 throw $this->timedOut($url);
             }
 
-            // Never wait on a single read longer than what is left of the total budget.
             stream_set_timeout($stream, max(1, (int) ceil($remaining)));
 
             $chunk = fread($stream, self::READ_CHUNK);
@@ -96,9 +88,6 @@ final class StreamTransport implements TransportInterface
                 throw new FetchException(sprintf('Could not read the response from %s', $url));
             }
 
-            // The "timed_out" flag alone is unreliable: PHP also raises it on
-            // reads that returned data instantly. A real idle timeout is an
-            // empty read together with the flag.
             if ($chunk === '' && stream_get_meta_data($stream)['timed_out'] === true) {
                 throw $this->timedOut($url);
             }

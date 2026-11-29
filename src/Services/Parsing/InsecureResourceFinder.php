@@ -8,13 +8,6 @@ use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMAttr;
 use DOMXPath;
 
-/**
- * Finds resources that a page loads over plain http://.
- *
- * "Active" resources (scripts, stylesheets, frames) can change the page;
- * "passive" ones (images, video, audio) are only displayed. Links (<a href>)
- * are not resources and are not searched.
- */
 final class InsecureResourceFinder
 {
     private const MEDIA_QUERIES = [
@@ -49,9 +42,7 @@ final class InsecureResourceFinder
     }
 
     /**
-     * Unique http:// URLs found by the queries, in document order per query.
-     *
-     * @param list<string> $queries XPath expressions that select attributes
+     * @param list<string> $queries
      *
      * @return list<string>
      */
@@ -82,9 +73,6 @@ final class InsecureResourceFinder
     }
 
     /**
-     * URLs in one attribute. A srcset holds several "url width" pairs
-     * separated by commas; every other attribute holds a single URL.
-     *
      * @return list<string>
      */
     private function extractUrls(DOMAttr $attribute): array

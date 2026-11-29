@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Models;
 
-/**
- * The parsed command line: what to audit and how to report it.
- */
 final class CliOptions
 {
     public function __construct(

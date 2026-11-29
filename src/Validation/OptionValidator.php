@@ -8,18 +8,11 @@ use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\OutputFormat;
 
-/**
- * Checks the values of command line options and converts them to usable types.
- */
 final class OptionValidator
 {
-    // Upper bound for --max-size, in megabytes. Memory use grows roughly 30x
-    // with the HTML size, so absurd values are rejected as a typo guard.
     public const MAX_SIZE_CEILING_MB = 100;
 
     /**
-     * @param string $value --max-size in megabytes, decimals allowed
-     *
      * @throws UsageException
      */
     public function maxSize(string $value): ByteSize

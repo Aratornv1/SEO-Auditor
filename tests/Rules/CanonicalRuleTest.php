@@ -46,8 +46,6 @@ final class CanonicalRuleTest extends TestCase
             . '<body><link rel="canonical" href="https://example.com/b"></body></html>',
             'success',
         ];
-        // canonical vs og:url: different spellings of one address are fine,
-        // different addresses mean the page names two "main" links.
         yield 'og:url identical to canonical' => [
             $page('<link rel="canonical" href="https://example.com/page"><meta property="og:url" content="https://example.com/page">'),
             'success',

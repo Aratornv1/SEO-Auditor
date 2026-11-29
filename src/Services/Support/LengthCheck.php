@@ -6,24 +6,12 @@ namespace Aratornv1\SeoChecker\Services\Support;
 
 use Aratornv1\SeoChecker\Models\Outcome;
 
-/**
- * Checks that a text fits a recommended length range.
- *
- * Shared by rules that measure a single text (the <title>, the meta
- * description), so the wording of the length messages stays the same.
- * Finding the text and deciding how serious a missing tag is stays in
- * each rule.
- */
 final class LengthCheck
 {
     private function __construct()
     {
     }
 
-    /**
-     * @param string $label       what is measured, starts the message ("Title", "Description")
-     * @param string $tooLongNote appended to the "too long" message, e.g. ", search engines will truncate it"
-     */
     public static function check(
         string $text,
         int $minLength,

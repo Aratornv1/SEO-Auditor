@@ -9,8 +9,6 @@ use Aratornv1\SeoChecker\Services\Cli\Cli;
 use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
-// Locate the Composer autoloader: either this package is the root project,
-// or it is installed as a dependency inside another project's vendor/.
 $autoloadCandidates = [
     __DIR__ . '/../vendor/autoload.php',
     __DIR__ . '/../../../autoload.php',
@@ -25,12 +23,9 @@ foreach ($autoloadCandidates as $autoload) {
 
 if (!class_exists(Analyzer::class)) {
     fwrite(STDERR, "Composer autoloader not found. Run `composer install` first." . PHP_EOL);
-    // A literal code: without the autoloader the ExitCode class cannot be loaded.
     exit(2);
 }
 
-// A closure rather than a named function: PSR-12 does not allow a file to both
-// declare symbols and run code.
 $usage = static function (): string {
     $default = (new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES))->megabytes();
     $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
@@ -53,11 +48,9 @@ $usage = static function (): string {
     TXT;
 };
 
-// --- Terminal setup ----------------------------------------------------------
 $isTty = function_exists('stream_isatty') && stream_isatty(STDOUT);
 
 if (PHP_OS_FAMILY === 'Windows' && $isTty) {
-    // Switch the console to UTF-8 and enable ANSI escape sequences.
     if (function_exists('sapi_windows_cp_set')) {
         sapi_windows_cp_set(65001);
     }
@@ -66,8 +59,6 @@ if (PHP_OS_FAMILY === 'Windows' && $isTty) {
     }
 }
 
-// Colors only make sense on a real terminal and when NO_COLOR is not set.
 $colorAllowed = $isTty && getenv('NO_COLOR') === false;
 
-// $argv exists in the CLI SAPI; the fallback only keeps static analysis happy elsewhere.
 exit((new Cli($usage(), colorAllowed: $colorAllowed))->run(array_slice($argv ?? [], 1)));

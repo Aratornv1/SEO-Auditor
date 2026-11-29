@@ -14,10 +14,6 @@ use Aratornv1\SeoChecker\Tests\Support\LocalServer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Integration tests: a real PHP built-in server is started once and the
- * fetcher is exercised through both transports (cURL and streams).
- */
 final class PageFetcherTest extends TestCase
 {
     private static LocalServer $server;
@@ -62,7 +58,6 @@ final class PageFetcherTest extends TestCase
         self::assertStringContainsString('Fixture page', $html);
     }
 
-    // Transparent decompression is provided by the cURL transport only.
     public function testDecodesCompressedResponse(): void
     {
         if (!extension_loaded('curl')) {
@@ -152,7 +147,6 @@ final class PageFetcherTest extends TestCase
         $this->expectException(FetchException::class);
         $this->expectExceptionMessage('Could not');
 
-        // Port 1 is reserved and nothing listens there.
         $this->fetcher($useCurl, timeout: 2)->fetch('http://127.0.0.1:1/');
     }
 
@@ -192,8 +186,6 @@ final class PageFetcherTest extends TestCase
 
         self::assertStringContainsString('Привіт, світе — тестова сторінка', $html);
 
-        // The converted page still says charset=windows-1251 in <meta>; the
-        // DOM loader must not be misled by it.
         $title = (new XPathFactory())->create($html)->evaluate('string(//head/title)');
 
         self::assertSame('Привіт, світе — тестова сторінка', $title);
@@ -219,8 +211,6 @@ final class PageFetcherTest extends TestCase
         $this->fetcher($useCurl)->fetch(self::$server->url($path));
     }
 
-    // Keep the slowest tests last: the single-threaded server stays busy
-    // for a moment after the client gives up.
     #[DataProvider('transportProvider')]
     public function testTimesOutOnSlowServer(bool $useCurl): void
     {
@@ -238,10 +228,8 @@ final class PageFetcherTest extends TestCase
             $this->fetcher($useCurl, timeout: 2)->fetch(self::$server->url('/drip'));
             self::fail('A response that drips for ~6 seconds must hit the 2 second total limit.');
         } catch (FetchException) {
-            // Expected: the limit is total, not per read.
         }
 
-        // The response would take ~6 s; the limit must cut it well before that.
         self::assertLessThan(4.5, microtime(true) - $started);
     }
 

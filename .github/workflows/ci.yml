@@ -26,8 +26,6 @@ jobs:
           extensions: dom, mbstring, curl
           coverage: none
 
-      # composer.lock is not committed (this is a library), so every PHP
-      # version resolves the newest dependencies it supports.
       - name: Install dependencies
         run: composer update --no-interaction --no-progress --prefer-dist
 

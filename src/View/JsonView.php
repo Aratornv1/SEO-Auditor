@@ -8,13 +8,8 @@ use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 
-/**
- * Renders results as one JSON object for scripts and CI:
- * {"url": "...", "results": [{"rule": "...", "status": "...", "message": "..."}]}.
- */
 final class JsonView implements ViewInterface
 {
-    // Keep Cyrillic and URLs readable; never fail on a broken byte in a message.
     private const FLAGS = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
 
@@ -33,9 +28,6 @@ final class JsonView implements ViewInterface
         ]);
     }
 
-    /**
-     * The page could not be downloaded: {"url": "...", "error": "..."}.
-     */
     public function renderError(string $url, string $message): string
     {
         return $this->encode(['url' => $url, 'error' => $message]);

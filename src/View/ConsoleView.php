@@ -10,9 +10,6 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\ResultSummary;
 
-/**
- * Renders the outcome of an audit as a readable terminal report.
- */
 final class ConsoleView implements ViewInterface
 {
     private const ICONS = [
@@ -21,7 +18,6 @@ final class ConsoleView implements ViewInterface
         'error' => '❌',
     ];
 
-    // Plain-text fallback for terminals that cannot display emoji.
     private const PLAIN_LABELS = [
         'success' => '[ OK ]',
         'warning' => '[WARN]',
@@ -60,7 +56,6 @@ final class ConsoleView implements ViewInterface
 
     public function renderError(string $url, string $message): string
     {
-        // The message already names the URL.
         return $message . PHP_EOL;
     }
 
@@ -128,9 +123,6 @@ final class ConsoleView implements ViewInterface
         return self::COLORS[$status->value] . $text . self::COLOR_RESET;
     }
 
-    /**
-     * Multibyte-safe right padding (str_pad counts bytes, not characters).
-     */
     private function pad(string $text, int $width): string
     {
         return $text . str_repeat(' ', max(0, $width - mb_strlen($text)));

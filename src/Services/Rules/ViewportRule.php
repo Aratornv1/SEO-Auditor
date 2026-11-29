@@ -10,13 +10,6 @@ use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Parsing\ViewportParser;
 use DOMXPath;
 
-/**
- * Checks the viewport meta tag.
- *
- * Google indexes the mobile version of a page first. Without a proper
- * viewport the page is rendered as a zoomed-out desktop layout and is
- * considered not mobile friendly.
- */
 final class ViewportRule implements RuleInterface
 {
     private readonly MetaTagReader $meta;
@@ -42,7 +35,6 @@ final class ViewportRule implements RuleInterface
             return Outcome::error('The viewport meta tag is missing (the page is not mobile friendly)');
         }
 
-        // Use the first tag that actually has content.
         $content = '';
         foreach ($tags as $tag) {
             if (trim($tag) !== '') {

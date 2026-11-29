@@ -6,9 +6,6 @@ namespace Aratornv1\SeoChecker\Models;
 
 use InvalidArgumentException;
 
-/**
- * A positive size, stored in bytes.
- */
 final readonly class ByteSize
 {
     private const BYTES_IN_MEGABYTE = 1_048_576;
@@ -26,7 +23,6 @@ final readonly class ByteSize
             throw new InvalidArgumentException('A size in megabytes must be positive.');
         }
 
-        // A tiny positive value still means one byte, not zero.
         return new self(max(1, (int) round($megabytes * self::BYTES_IN_MEGABYTE)));
     }
 

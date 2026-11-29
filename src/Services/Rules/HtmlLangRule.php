@@ -9,15 +9,8 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
-/**
- * Checks that <html> declares the page language through a valid "lang" value.
- *
- * The language helps search engines serve the page to the right audience and
- * is required by screen readers and browser translation features.
- */
 final class HtmlLangRule implements RuleInterface
 {
-    // Simplified BCP 47 shape: primary subtag plus optional subtags (uk, en-US, zh-Hant-TW).
     private const LANG_PATTERN = '/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i';
 
     public function getName(): string

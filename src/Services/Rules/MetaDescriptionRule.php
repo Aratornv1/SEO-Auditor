@@ -11,12 +11,6 @@ use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use DOMXPath;
 
-/**
- * Checks the meta description presence and length.
- *
- * It does not influence ranking directly, but it usually becomes the snippet
- * text in search results and therefore affects the click-through rate.
- */
 final class MetaDescriptionRule implements RuleInterface
 {
     private readonly MetaTagReader $meta;
@@ -47,7 +41,6 @@ final class MetaDescriptionRule implements RuleInterface
             static fn (string $text): bool => $text !== '',
         ));
 
-        // Every description tag is empty.
         if ($filled === []) {
             return Outcome::warning('The meta description tag is empty');
         }

@@ -12,7 +12,6 @@
 
     <rule ref="PSR12"/>
 
-    <!-- Tests keep whole HTML snippets on one line, so long lines are expected there. -->
     <rule ref="Generic.Files.LineLength">
         <exclude-pattern>tests/*</exclude-pattern>
     </rule>

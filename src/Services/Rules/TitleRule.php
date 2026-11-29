@@ -11,19 +11,8 @@ use Aratornv1\SeoChecker\Services\Support\Text;
 use DOMElement;
 use DOMXPath;
 
-/**
- * Checks that the page has a single, non-empty <title> of a sensible length.
- *
- * The title is one of the strongest ranking signals and is shown as the
- * headline of the search snippet. Titles that are too long get truncated,
- * titles that are too short do not describe the page.
- */
 final class TitleRule implements RuleInterface
 {
-    /**
-     * Thresholds are injected so the rule stays configurable without
-     * modification (Open/Closed Principle).
-     */
     public function __construct(
         private readonly int $minLength = 30,
         private readonly int $maxLength = 60,
@@ -55,7 +44,6 @@ final class TitleRule implements RuleInterface
             }
         }
 
-        // Every <title> is empty.
         if ($filled === []) {
             return Outcome::error('The <title> tag is empty');
         }

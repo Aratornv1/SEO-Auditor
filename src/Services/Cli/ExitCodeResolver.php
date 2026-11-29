@@ -8,14 +8,10 @@ use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 
-/**
- * Decides which exit code the results of an audit deserve.
- */
 final class ExitCodeResolver
 {
     /**
      * @param list<Outcome> $results
-     * @param bool         $strict  when true, warnings also count as issues
      */
     public function resolve(array $results, bool $strict): int
     {

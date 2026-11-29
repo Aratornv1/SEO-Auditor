@@ -6,12 +6,6 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 
-/**
- * Optional rules that are not part of the standard set of ten.
- *
- * The CLI runs them with --extra-rules; in code, register them next to
- * DefaultRules. Keeping them separate leaves the standard audit unchanged.
- */
 final class ExtraRules
 {
     private function __construct()

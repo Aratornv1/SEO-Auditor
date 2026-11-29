@@ -77,7 +77,6 @@ final class AnalyzerTest extends TestCase
 
         self::assertSame(Status::Error, $results[0]->status);
         self::assertStringContainsString('boom', $results[0]->message);
-        // The failing rule must not prevent the next one from running.
         self::assertSame(Status::Success, $results[1]->status);
     }
 
@@ -116,7 +115,6 @@ final class AnalyzerTest extends TestCase
 
             public function check(DOMXPath $xpath): Outcome
             {
-                // A rule that ignores the contract: PHP raises a TypeError on return.
                 return ['status' => 'success', 'message' => 'ok']; // @phpstan-ignore return.type (deliberate)
             }
         };

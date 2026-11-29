@@ -62,7 +62,6 @@ final class MixedContentRuleTest extends TestCase
         $result = $this->runRule(new MixedContentRule(), "<html><body>{$images}</body></html>");
 
         self::assertStringContainsString('http://example.com/a.png, http://example.com/b.png, http://example.com/c.png', $result->message);
-        // a.png is listed once; d.png and e.png are summarised.
         self::assertSame(1, substr_count($result->message, 'a.png'));
         self::assertStringContainsString('and 2 more', $result->message);
     }

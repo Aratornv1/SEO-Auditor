@@ -13,19 +13,8 @@ use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\Url;
 use DOMXPath;
 
-/**
- * Checks <link rel="canonical"> and that the page declares one main address.
- *
- * The canonical URL tells search engines which version of a page is the main
- * one, which protects from duplicate-content problems caused by URL
- * parameters, tracking tags or www / non-www variants. A page can name its
- * address in several places (canonical, og:url); when they disagree, the
- * search engine and the social networks get different "main" links for the
- * same content, so the rule reports the mismatch.
- */
 final class CanonicalRule implements RuleInterface
 {
-    // How many conflicting addresses are listed in a message.
     private const MAX_LISTED_URLS = 3;
 
     private readonly MetaTagReader $meta;
@@ -53,8 +42,6 @@ final class CanonicalRule implements RuleInterface
 
         $unique = array_values(array_unique($links));
 
-        // Several different addresses for the same page: there is no single
-        // main link, and search engines may ignore all of them.
         if (count($unique) > 1) {
             return Outcome::error(sprintf(
                 'Several different canonical URLs found, search engines may ignore all of them: %s',
@@ -92,11 +79,6 @@ final class CanonicalRule implements RuleInterface
             : sprintf('Canonical points to %s', $href));
     }
 
-    /**
-     * The first non-empty absolute og:url, or null when there is nothing to
-     * compare with. An empty or relative og:url is not this rule's concern
-     * (OpenGraphRule covers Open Graph quality).
-     */
     private function findOgUrl(DOMXPath $xpath): ?string
     {
         foreach ($this->meta->contentsByProperty($xpath, 'og:url') as $content) {

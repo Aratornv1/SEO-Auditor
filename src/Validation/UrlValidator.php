@@ -6,9 +6,6 @@ namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 
-/**
- * Checks that an address can be downloaded: an http(s) URL with a host.
- */
 final class UrlValidator
 {
     /**

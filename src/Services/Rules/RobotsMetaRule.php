@@ -9,16 +9,6 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Parsing\RobotsDirectiveReader;
 use DOMXPath;
 
-/**
- * Checks that the page is not accidentally blocked from indexing.
- *
- * A forgotten noindex (often left over from a staging environment) removes
- * the page from search results entirely, which makes it one of the most
- * expensive SEO mistakes.
- *
- * Note: only the <meta> tag is inspected; an X-Robots-Tag HTTP header
- * cannot be seen from the HTML alone.
- */
 final class RobotsMetaRule implements RuleInterface
 {
     public function __construct(
@@ -35,7 +25,6 @@ final class RobotsMetaRule implements RuleInterface
     {
         $directives = $this->directiveReader->read($xpath);
 
-        // "none" is a shorthand for "noindex, nofollow".
         if (in_array('noindex', $directives, true) || in_array('none', $directives, true)) {
             return Outcome::error('The page is blocked from indexing (noindex in meta robots)');
         }

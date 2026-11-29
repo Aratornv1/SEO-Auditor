@@ -10,19 +10,8 @@ use Aratornv1\SeoChecker\Services\Parsing\WordCounter;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use DOMXPath;
 
-/**
- * Checks that the page has enough visible text.
- *
- * Pages with very little text ("thin content") rarely rank well: search
- * engines have nothing to understand the topic from. Text inside <script>,
- * <style>, <noscript> and <template> is not visible and is not counted.
- */
 final class WordCountRule implements RuleInterface
 {
-    /**
-     * The threshold is injected so the rule stays configurable without
-     * modification (Open/Closed Principle).
-     */
     public function __construct(
         private readonly int $minWords = 300,
         private readonly WordCounter $counter = new WordCounter(),
