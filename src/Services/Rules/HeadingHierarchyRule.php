@@ -7,6 +7,7 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\ExampleList;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
 final class HeadingHierarchyRule implements RuleInterface
@@ -20,9 +21,9 @@ final class HeadingHierarchyRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $headings = $xpath->query('//h1 | //h2 | //h3 | //h4 | //h5 | //h6');
+        $headings = XPathHelper::elements($xpath, '//h1 | //h2 | //h3 | //h4 | //h5 | //h6');
 
-        if ($headings === false || $headings->length === 0) {
+        if ($headings === []) {
             return Outcome::warning('The page has no headings (h1–h6)');
         }
 
@@ -40,7 +41,7 @@ final class HeadingHierarchyRule implements RuleInterface
         }
 
         if ($skips === []) {
-            return Outcome::success(sprintf('The heading hierarchy is consistent (headings: %d)', $headings->length));
+            return Outcome::success(sprintf('The heading hierarchy is consistent (headings: %d)', count($headings)));
         }
 
         return Outcome::warning('Skipped heading levels: ' . ExampleList::format($skips, self::MAX_EXAMPLES));

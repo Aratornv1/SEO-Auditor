@@ -112,7 +112,7 @@ src/
     ├── XPathFactory.php    HTML → DOMXPath
     ├── ResultSummary.php   counts results by status
     ├── Cli/                one command line run: Cli, ArgumentParser, AnalyzerFactory, ExitCodeResolver
-    ├── Http/               AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
+    ├── Http/               PageFetcherFactory, AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
     └── Support/            small shared helpers: Text, Url, ExampleList, LengthCheck, XPathHelper
@@ -120,7 +120,7 @@ src/
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
-- `AbstractPageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`. It uses the **Factory Method** pattern: the algorithm lives in the base class, and a subclass picks the transport in `createTransport()` (`CurlPageFetcher`, `StreamPageFetcher`). A new transport is a new `TransportInterface` class plus a fetcher subclass. The CLI uses cURL when the extension is loaded and PHP streams otherwise.
+- `AbstractPageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`. It uses the **Factory Method** pattern: the algorithm lives in the base class, and a subclass picks the transport in `createTransport()` (`CurlPageFetcher`, `StreamPageFetcher`). A new transport is a new `TransportInterface` class plus a fetcher subclass. `PageFetcherFactory` picks the fetcher for the CLI: cURL when the extension is loaded and PHP streams otherwise.
 - `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
 - `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns an `AuditReport`: the URL and the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).

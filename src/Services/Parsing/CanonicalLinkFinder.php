@@ -20,18 +20,9 @@ final class CanonicalLinkFinder
             XPathHelper::lowercaseExpression('@rel'),
         );
 
-        $nodes = $xpath->query($query);
-        if ($nodes === false) {
-            return [];
-        }
-
-        $links = [];
-        foreach ($nodes as $node) {
-            if ($node instanceof DOMElement) {
-                $links[] = trim($node->getAttribute('href'));
-            }
-        }
-
-        return $links;
+        return array_map(
+            static fn (DOMElement $link): string => trim($link->getAttribute('href')),
+            XPathHelper::elements($xpath, $query),
+        );
     }
 }

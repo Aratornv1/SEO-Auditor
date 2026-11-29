@@ -8,7 +8,7 @@ use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use Aratornv1\SeoChecker\Services\Support\Text;
-use DOMElement;
+use Aratornv1\SeoChecker\Services\Support\XPathHelper;
 use DOMXPath;
 
 final class TitleRule implements RuleInterface
@@ -26,18 +26,14 @@ final class TitleRule implements RuleInterface
 
     public function check(DOMXPath $xpath): Outcome
     {
-        $titles = $xpath->query('//head/title');
+        $titles = XPathHelper::elements($xpath, '//head/title');
 
-        if ($titles === false || $titles->length === 0) {
+        if ($titles === []) {
             return Outcome::error('The <title> tag is missing');
         }
 
         $filled = [];
         foreach ($titles as $title) {
-            if (!$title instanceof DOMElement) {
-                continue;
-            }
-
             $text = Text::normalize($title->textContent);
             if ($text !== '') {
                 $filled[] = $text;
@@ -48,10 +44,10 @@ final class TitleRule implements RuleInterface
             return Outcome::error('The <title> tag is empty');
         }
 
-        if ($titles->length > 1) {
+        if (count($titles) > 1) {
             return Outcome::warning(sprintf(
                 'Several <title> tags found (%d), there should be only one',
-                $titles->length,
+                count($titles),
             ));
         }
 

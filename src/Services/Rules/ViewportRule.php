@@ -12,14 +12,10 @@ use DOMXPath;
 
 final class ViewportRule implements RuleInterface
 {
-    private readonly MetaTagReader $meta;
-
-    private readonly ViewportParser $parser;
-
-    public function __construct(?MetaTagReader $meta = null, ?ViewportParser $parser = null)
-    {
-        $this->meta = $meta ?? new MetaTagReader();
-        $this->parser = $parser ?? new ViewportParser();
+    public function __construct(
+        private readonly MetaTagReader $meta = new MetaTagReader(),
+        private readonly ViewportParser $parser = new ViewportParser(),
+    ) {
     }
 
     public function getName(): string

@@ -11,8 +11,7 @@ use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
-use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
-use Aratornv1\SeoChecker\Services\Http\StreamPageFetcher;
+use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
@@ -45,10 +44,7 @@ final class Cli
         private readonly ViewFactory $viewFactory = new ViewFactory(),
         private readonly ExitCodeResolver $exitCodes = new ExitCodeResolver(),
     ) {
-        $this->providerFactory = $providerFactory
-            ?? static fn (ByteSize $maxSize): HtmlProviderInterface => extension_loaded('curl')
-                ? new CurlPageFetcher(maxSize: $maxSize)
-                : new StreamPageFetcher(maxSize: $maxSize);
+        $this->providerFactory = $providerFactory ?? (new PageFetcherFactory())->create(...);
         $this->out = $out ?? STDOUT;
         $this->err = $err ?? STDERR;
     }
