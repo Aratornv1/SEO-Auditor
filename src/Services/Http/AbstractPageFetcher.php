@@ -21,7 +21,7 @@ abstract class AbstractPageFetcher implements HtmlProviderInterface
     public function __construct(
         private readonly int $timeoutSeconds = 10,
         private readonly ByteSize $maxSize = new ByteSize(self::DEFAULT_MAX_BYTES),
-        private readonly string $userAgent = 'seo-checker/1.0 (+https://github.com/Aratornv1/SEO-Auditor)',
+        private readonly string $userAgent = 'seo-checker/3.0 (+https://github.com/Aratornv1/SEO-Auditor)',
         private readonly UrlValidator $urlValidator = new UrlValidator(),
         private readonly ResponseValidator $responseValidator = new ResponseValidator(),
     ) {
