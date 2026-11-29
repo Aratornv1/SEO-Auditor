@@ -56,7 +56,7 @@ On Linux/macOS the file is executable, so you can also run it as `./bin/seo-chec
 | `--no-color` | Disable ANSI colors (they are disabled anyway when the output is not a terminal or `NO_COLOR` is set) |
 | `-h`, `--help` | Show help |
 
-Exit codes: `0` — no errors (warnings are allowed), `1` — at least one `error` (or a `warning` with `--strict`), `2` — incorrect usage or the page could not be downloaded, `3` — an unexpected internal error during the audit (reported as `Unexpected error: ...`). This is convenient for CI.
+Exit codes: `0` — no errors (warnings are allowed), `1` — at least one `error` (or a `warning` with `--strict`), `2` — incorrect usage or the page could not be downloaded, `3` — an unexpected internal error (reported as `Unexpected error: ...`). This is convenient for CI.
 
 Example report for a page with problems:
 
@@ -91,7 +91,7 @@ php bin/seo-check --format=json example.com | jq '.results[] | select(.status ==
 {"url":"https://example.com","results":[{"rule":"Title","status":"warning","message":"Title is too short (4 characters, recommended 30–60)"}, ...]}
 ```
 
-If the page cannot be downloaded, stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) are printed to stderr as plain text.
+If the page cannot be downloaded, stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error during the audit uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) are printed to stderr as plain text. So is an unexpected error that happens outside the audit or while the JSON output is being written.
 
 ## Architecture
 

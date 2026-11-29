@@ -227,6 +227,62 @@ final class CliRunnerTest extends TestCase
         );
     }
 
+    public function testUnexpectedErrorOutsideTheAuditExitsWithCodeThree(): void
+    {
+        $out = $this->closedStream();
+        $err = $this->memoryStream();
+
+        $code = (new Cli(self::USAGE, null, $out, $err))->run(['--help']);
+
+        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertStringStartsWith('Unexpected error: ', $this->contentsOf($err));
+    }
+
+    public function testErrorWhileReportingAFailureExitsWithCodeThree(): void
+    {
+        $out = $this->closedStream();
+        $err = $this->memoryStream();
+        $provider = $this->provider([]);
+        $factory = static fn (ByteSize $maxSize): HtmlProviderInterface => $provider;
+
+        $code = (new Cli(self::USAGE, $factory, $out, $err))->run(['--format=json', 'missing.test']);
+
+        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertStringStartsWith('Unexpected error: ', $this->contentsOf($err));
+    }
+
+    /**
+     * @return resource
+     */
+    private function memoryStream()
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+
+        return $stream;
+    }
+
+    /**
+     * @return resource
+     */
+    private function closedStream()
+    {
+        $stream = $this->memoryStream();
+        fclose($stream);
+
+        return $stream;
+    }
+
+    /**
+     * @param resource $stream
+     */
+    private function contentsOf($stream): string
+    {
+        rewind($stream);
+
+        return (string) stream_get_contents($stream);
+    }
+
     /**
      * @return \Closure(ByteSize): HtmlProviderInterface
      */
