@@ -6,9 +6,8 @@ namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Models\ByteSize;
-use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
-use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
-use Aratornv1\SeoChecker\Services\Http\StreamPageFetcher;
+use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
 use Aratornv1\SeoChecker\Services\XPathFactory;
 use Aratornv1\SeoChecker\Tests\Support\LocalServer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -167,7 +166,7 @@ final class PageFetcherTest extends TestCase
     {
         $this->expectException(FetchException::class);
 
-        (new StreamPageFetcher())->fetch($url);
+        $this->fetcher(false)->fetch($url);
     }
 
     #[DataProvider('transportProvider')]
@@ -233,10 +232,8 @@ final class PageFetcherTest extends TestCase
         self::assertLessThan(4.5, microtime(true) - $started);
     }
 
-    private function fetcher(bool $useCurl, int $timeout = 5, int $maxBytes = 5_000_000): AbstractPageFetcher
+    private function fetcher(bool $useCurl, int $timeout = 5, int $maxBytes = 5_000_000): HtmlProviderInterface
     {
-        return $useCurl
-            ? new CurlPageFetcher(timeoutSeconds: $timeout, maxSize: new ByteSize($maxBytes))
-            : new StreamPageFetcher(timeoutSeconds: $timeout, maxSize: new ByteSize($maxBytes));
+        return (new PageFetcherFactory(useCurl: $useCurl))->create(new ByteSize($maxBytes), $timeout);
     }
 }
