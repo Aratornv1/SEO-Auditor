@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Models;
 
-final class ExitCode
+enum ExitCode: int
 {
-    public const OK = 0;
-    public const ISSUES = 1;
-    public const USAGE = 2;
-    public const INTERNAL = 3;
-
-    private function __construct()
-    {
-    }
+    case Ok = 0;
+    case Issues = 1;
+    case Usage = 2;
+    case Internal = 3;
 }

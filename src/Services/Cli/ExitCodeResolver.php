@@ -13,14 +13,14 @@ final class ExitCodeResolver
     /**
      * @param list<Outcome> $results
      */
-    public function resolve(array $results, bool $strict): int
+    public function resolve(array $results, bool $strict): ExitCode
     {
         foreach ($results as $result) {
             if ($result->status === Status::Error || ($strict && $result->status === Status::Warning)) {
-                return ExitCode::ISSUES;
+                return ExitCode::Issues;
             }
         }
 
-        return ExitCode::OK;
+        return ExitCode::Ok;
     }
 }

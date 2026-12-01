@@ -55,18 +55,18 @@ final class Cli
     public function run(array $args): int
     {
         try {
-            return $this->execute($args);
+            return $this->execute($args)->value;
         } catch (Throwable $exception) {
             fwrite($this->err, OutputSanitizer::printable($this->describeUnexpected($exception)) . PHP_EOL);
 
-            return ExitCode::INTERNAL;
+            return ExitCode::Internal->value;
         }
     }
 
     /**
      * @param list<string> $args
      */
-    private function execute(array $args): int
+    private function execute(array $args): ExitCode
     {
         try {
             $options = $this->parser->parse($args);
@@ -77,13 +77,13 @@ final class Cli
         if ($options->help) {
             fwrite($this->out, $this->usage);
 
-            return ExitCode::OK;
+            return ExitCode::Ok;
         }
 
         return $this->runAudit($options);
     }
 
-    private function runAudit(CliOptions $options): int
+    private function runAudit(CliOptions $options): ExitCode
     {
         $view = $this->viewFactory->create($options, $this->colorAllowed);
 
@@ -100,13 +100,16 @@ final class Cli
         }
     }
 
-    private function reportAuditError(CliOptions $options, ViewInterface $view, Throwable $exception): int
-    {
+    private function reportAuditError(
+        CliOptions $options,
+        ViewInterface $view,
+        Throwable $exception,
+    ): ExitCode {
         if ($exception instanceof FetchException) {
-            return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::USAGE);
+            return $this->reportFailure($options, $view, $exception->getMessage(), ExitCode::Usage);
         }
 
-        return $this->reportFailure($options, $view, $this->describeUnexpected($exception), ExitCode::INTERNAL);
+        return $this->reportFailure($options, $view, $this->describeUnexpected($exception), ExitCode::Internal);
     }
 
     private function describeUnexpected(Throwable $exception): string
@@ -114,14 +117,18 @@ final class Cli
         return 'Unexpected error: ' . $exception->getMessage();
     }
 
-    private function reportFailure(CliOptions $options, ViewInterface $view, string $message, int $exitCode): int
-    {
+    private function reportFailure(
+        CliOptions $options,
+        ViewInterface $view,
+        string $message,
+        ExitCode $exitCode,
+    ): ExitCode {
         fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $message));
 
         return $exitCode;
     }
 
-    private function reportUsageError(UsageException $exception): int
+    private function reportUsageError(UsageException $exception): ExitCode
     {
         if ($exception->getMessage() !== '') {
             fwrite($this->err, OutputSanitizer::printable($exception->getMessage()) . PHP_EOL);
@@ -130,6 +137,6 @@ final class Cli
             fwrite($this->out, $this->usage);
         }
 
-        return ExitCode::USAGE;
+        return ExitCode::Usage;
     }
 }
