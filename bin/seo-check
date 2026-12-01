@@ -6,7 +6,6 @@ declare(strict_types=1);
 use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Cli\Cli;
-use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 
 $autoloadCandidates = [
@@ -27,7 +26,7 @@ if (!class_exists(Analyzer::class)) {
 }
 
 $usage = static function (): string {
-    $default = (new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES))->megabytes();
+    $default = ByteSize::default()->megabytes();
     $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
 
     return <<<TXT

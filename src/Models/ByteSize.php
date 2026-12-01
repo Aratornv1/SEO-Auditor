@@ -9,12 +9,18 @@ use InvalidArgumentException;
 final readonly class ByteSize
 {
     private const BYTES_IN_MEGABYTE = 1_048_576;
+    private const DEFAULT_BYTES = 2 * self::BYTES_IN_MEGABYTE;
 
     public function __construct(public int $bytes)
     {
         if ($bytes < 1) {
             throw new InvalidArgumentException(sprintf('A size must be at least 1 byte, got %d.', $bytes));
         }
+    }
+
+    public static function default(): self
+    {
+        return new self(self::DEFAULT_BYTES);
     }
 
     public static function fromMegabytes(float $megabytes): self
