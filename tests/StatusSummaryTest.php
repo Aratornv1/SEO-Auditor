@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Models\Outcome;
-use Aratornv1\SeoChecker\Services\ResultSummary;
+use Aratornv1\SeoChecker\Models\StatusSummary;
 use PHPUnit\Framework\TestCase;
 
-final class ResultSummaryTest extends TestCase
+final class StatusSummaryTest extends TestCase
 {
     public function testCountsEveryStatus(): void
     {
-        $summary = (new ResultSummary())->countByStatus([
+        $summary = StatusSummary::fromResults([
             Outcome::success('a'),
             Outcome::error('b'),
             Outcome::error('c'),
