@@ -20,7 +20,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out] = $this->runCli(['--help']);
 
-        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(ExitCode::Ok->value, $code);
         self::assertSame(self::USAGE, $out);
     }
 
@@ -28,7 +28,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out] = $this->runCli([]);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertStringContainsString('Usage: seo-check', $out);
     }
 
@@ -36,7 +36,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['--bogus', 'example.com']);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertStringContainsString('Unknown option: --bogus', $err);
         self::assertStringContainsString('Usage: seo-check', $out);
     }
@@ -47,7 +47,7 @@ final class CliRunnerTest extends TestCase
 
         [$code] = $this->runCli(['--no-emoji', 'example.com'], $provider);
 
-        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(ExitCode::Ok->value, $code);
         self::assertSame(['https://example.com'], $provider->requested);
     }
 
@@ -72,7 +72,7 @@ final class CliRunnerTest extends TestCase
 
         [$code, $out] = $this->runCli(['--no-emoji', 'example.com'], $provider);
 
-        self::assertSame(ExitCode::ISSUES, $code);
+        self::assertSame(ExitCode::Issues->value, $code);
         self::assertStringContainsString('[FAIL]', $out);
     }
 
@@ -83,8 +83,8 @@ final class CliRunnerTest extends TestCase
         [$normal] = $this->runCli(['example.com'], $this->provider(['https://example.com' => $page]));
         [$strict] = $this->runCli(['--strict', 'example.com'], $this->provider(['https://example.com' => $page]));
 
-        self::assertSame(ExitCode::OK, $normal);
-        self::assertSame(ExitCode::ISSUES, $strict);
+        self::assertSame(ExitCode::Ok->value, $normal);
+        self::assertSame(ExitCode::Issues->value, $strict);
     }
 
     public function testStrictModeStillPassesACleanPage(): void
@@ -93,7 +93,7 @@ final class CliRunnerTest extends TestCase
 
         [$code] = $this->runCli(['--strict', 'example.com'], $provider);
 
-        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(ExitCode::Ok->value, $code);
     }
 
     public function testExtraRulesAreOnlyRunWhenAsked(): void
@@ -110,7 +110,7 @@ final class CliRunnerTest extends TestCase
         self::assertCount(10, $this->decodeReport($default)['results']);
         self::assertCount(12, $extraRules);
         self::assertSame(['Mixed content', 'Word count'], array_slice($extraRules, 10));
-        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(ExitCode::Ok->value, $code);
     }
 
     public function testSecondUrlIsAUsageError(): void
@@ -119,7 +119,7 @@ final class CliRunnerTest extends TestCase
 
         [$code, , $err] = $this->runCli(['a.test', 'b.test'], $provider);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertStringContainsString('Only one URL', $err);
         self::assertSame([], $provider->requested, 'Nothing is fetched when the arguments are invalid.');
     }
@@ -128,7 +128,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['missing.test']);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertSame('', $out);
         self::assertStringContainsString('missing.test', $err);
     }
@@ -140,7 +140,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out, $err] = $this->runCli(['--format=json', 'example.com'], $provider);
         $data = $this->decodeReport($out);
 
-        self::assertSame(ExitCode::OK, $code);
+        self::assertSame(ExitCode::Ok->value, $code);
         self::assertSame('', $err);
         self::assertSame('https://example.com', $data['url']);
         self::assertCount(10, $data['results']);
@@ -155,7 +155,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out] = $this->runCli(['--format', 'json', 'example.com'], $provider);
         $statuses = array_column($this->decodeReport($out)['results'], 'status');
 
-        self::assertSame(ExitCode::ISSUES, $code);
+        self::assertSame(ExitCode::Issues->value, $code);
         self::assertContains('error', $statuses);
     }
 
@@ -164,7 +164,7 @@ final class CliRunnerTest extends TestCase
         [$code, $out, $err] = $this->runCli(['--format=json', 'missing.test']);
         $data = $this->decodeError($out);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertSame('', $err, 'stdout carries the error, stderr stays empty.');
         self::assertSame('https://missing.test', $data['url']);
         self::assertStringContainsString('missing.test', $data['error']);
@@ -188,7 +188,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, , $err] = $this->runCli($args);
 
-        self::assertSame(ExitCode::USAGE, $code);
+        self::assertSame(ExitCode::Usage->value, $code);
         self::assertStringContainsString($message, $err);
     }
 
@@ -210,7 +210,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['example.com'], null, $this->failingFactory());
 
-        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame(ExitCode::Internal->value, $code);
         self::assertSame('', $out);
         self::assertSame('Unexpected error: boom' . PHP_EOL, $err);
     }
@@ -219,7 +219,7 @@ final class CliRunnerTest extends TestCase
     {
         [$code, $out, $err] = $this->runCli(['--format=json', 'example.com'], null, $this->failingFactory());
 
-        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame(ExitCode::Internal->value, $code);
         self::assertSame('', $err);
         self::assertSame(
             ['url' => 'https://example.com', 'error' => 'Unexpected error: boom'],
@@ -234,7 +234,7 @@ final class CliRunnerTest extends TestCase
 
         $code = (new Cli(self::USAGE, null, $out, $err))->run(['--help']);
 
-        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame(ExitCode::Internal->value, $code);
         self::assertStringStartsWith('Unexpected error: ', $this->contentsOf($err));
     }
 
@@ -247,7 +247,7 @@ final class CliRunnerTest extends TestCase
 
         $code = (new Cli(self::USAGE, $factory, $out, $err))->run(['--format=json', 'missing.test']);
 
-        self::assertSame(ExitCode::INTERNAL, $code);
+        self::assertSame(ExitCode::Internal->value, $code);
         self::assertStringStartsWith('Unexpected error: ', $this->contentsOf($err));
     }
 

@@ -9,8 +9,6 @@ use Aratornv1\SeoChecker\Models\HttpResponse;
 
 interface TransportInterface
 {
-    public const MAX_REDIRECTS = 5;
-
     /**
      * @throws FetchException
      */

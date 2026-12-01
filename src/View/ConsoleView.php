@@ -8,7 +8,7 @@ use Aratornv1\SeoChecker\Interfaces\ViewInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
-use Aratornv1\SeoChecker\Services\ResultSummary;
+use Aratornv1\SeoChecker\Models\StatusSummary;
 use Aratornv1\SeoChecker\Services\Support\OutputSanitizer;
 
 final class ConsoleView implements ViewInterface
@@ -18,7 +18,6 @@ final class ConsoleView implements ViewInterface
     public function __construct(
         private readonly bool $useEmoji = true,
         private readonly bool $useColor = false,
-        private readonly ResultSummary $summary = new ResultSummary(),
     ) {
     }
 
@@ -72,7 +71,7 @@ final class ConsoleView implements ViewInterface
      */
     private function summaryLine(array $results): string
     {
-        $counts = $this->summary->countByStatus($results);
+        $counts = StatusSummary::fromResults($results);
 
         return sprintf(
             'Summary: %d %s · %d %s · %d %s',

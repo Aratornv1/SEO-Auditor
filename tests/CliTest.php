@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Aratornv1\SeoChecker\Tests;
 
-use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
+use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Tests\Support\LocalServer;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,7 +27,7 @@ final class CliTest extends TestCase
 
     public function testDefaultLimitIsTwoMegabytes(): void
     {
-        self::assertSame(2 * 1024 * 1024, AbstractPageFetcher::DEFAULT_MAX_BYTES);
+        self::assertSame(2 * 1024 * 1024, ByteSize::default()->bytes);
     }
 
     public function testAuditsPageWithDefaultLimit(): void

@@ -110,9 +110,8 @@ src/
 └── Services/        the logic
     ├── Analyzer.php        core: addRule(), HTML loading, running the rules
     ├── XPathFactory.php    HTML → DOMXPath
-    ├── ResultSummary.php   counts results by status
     ├── Cli/                one command line run: Cli, ArgumentParser, ParsedArguments, AnalyzerFactory, ExitCodeResolver
-    ├── Http/               PageFetcherFactory, AbstractPageFetcher, CurlPageFetcher, StreamPageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
+    ├── Http/               PageFetcherFactory, PageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
     └── Support/            small shared helpers: Text, OutputSanitizer, Url, ExampleList, LengthCheck, XPathHelper
@@ -120,7 +119,7 @@ src/
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
-- `AbstractPageFetcher` coordinates a download: `UrlValidator`, a `TransportInterface` implementation, `ResponseValidator`, then `Charset`. It uses the **Factory Method** pattern: the algorithm lives in the base class, and a subclass picks the transport in `createTransport()` (`CurlPageFetcher`, `StreamPageFetcher`). A new transport is a new `TransportInterface` class plus a fetcher subclass. `PageFetcherFactory` picks the fetcher for the CLI: cURL when the extension is loaded and PHP streams otherwise.
+- `PageFetcher` coordinates a download: `UrlValidator`, the `TransportInterface` it receives in the constructor (**Strategy**: `CurlTransport` or `StreamTransport`), `ResponseValidator`, then `Charset`. A new transport is a new `TransportInterface` class. `PageFetcherFactory` builds a ready fetcher and picks the transport: cURL when the extension is loaded and PHP streams otherwise. The transport settings (timeout, user agent, size limit, maximum redirects) are constructor arguments of the transport.
 - `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
 - `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns an `AuditReport`: the URL and the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).
@@ -131,12 +130,13 @@ src/
 
 ```php
 use Aratornv1\SeoChecker\Services\Analyzer;
-use Aratornv1\SeoChecker\Services\Http\CurlPageFetcher;
+use Aratornv1\SeoChecker\Models\ByteSize;
+use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
 use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
 use Aratornv1\SeoChecker\Services\Rules\TitleRule;
 
-// Use StreamPageFetcher if the curl extension is not installed.
-$analyzer = new Analyzer(new CurlPageFetcher());
+// Picks cURL, or PHP streams if the curl extension is not installed.
+$analyzer = new Analyzer((new PageFetcherFactory())->create(ByteSize::default()));
 
 // Either only the rules you need, with your own thresholds:
 $analyzer->addRule(new TitleRule(minLength: 20, maxLength: 70));
@@ -206,7 +206,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 
 ## How a page is loaded
 
-A page fetcher (`CurlPageFetcher` or `StreamPageFetcher`) fetches the HTML by URL and returns it already in UTF-8:
+`PageFetcher` (with `CurlTransport` or `StreamTransport`) fetches the HTML by URL and returns it already in UTF-8:
 
 - only `http` and `https` are supported; redirects (up to 5) are followed, and a redirect to `file://` or `ftp://` is forbidden;
 - the total time limit per request is 10 s (the same for cURL and for the PHP streams fallback);
@@ -216,7 +216,7 @@ A page fetcher (`CurlPageFetcher` or `StreamPageFetcher`) fetches the HTML by UR
 
 ## Limitations
 
-- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxSize` constructor parameter of a page fetcher, for example `new CurlPageFetcher(maxSize: ByteSize::fromMegabytes(5))`) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
+- **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxSize` argument of `PageFetcherFactory::create()`, for example `(new PageFetcherFactory())->create(ByteSize::fromMegabytes(5))`) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.

@@ -7,7 +7,6 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 use Aratornv1\SeoChecker\Exception\UsageException;
 use Aratornv1\SeoChecker\Models\ByteSize;
 use Aratornv1\SeoChecker\Models\CliOptions;
-use Aratornv1\SeoChecker\Services\Http\AbstractPageFetcher;
 use Aratornv1\SeoChecker\Services\Support\Url;
 use Aratornv1\SeoChecker\Validation\OptionValidator;
 use Aratornv1\SeoChecker\Validation\UrlValidator;
@@ -30,7 +29,7 @@ final class ArgumentParser
     {
         $this->rejectCredentials($args);
 
-        $parsed = new ParsedArguments(new ByteSize(AbstractPageFetcher::DEFAULT_MAX_BYTES));
+        $parsed = new ParsedArguments(ByteSize::default());
         $onlyUrlsLeft = false;
 
         for ($index = 0; $index < count($args); $index++) {

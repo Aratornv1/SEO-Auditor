@@ -15,7 +15,7 @@ final class ViewportParser
         foreach (preg_split('/[,;]/', $content) ?: [] as $part) {
             $pair = explode('=', $part, 2);
             if (count($pair) === 2) {
-                $directives[strtolower(trim($pair[0]))] = strtolower(trim($pair[1]));
+                $directives[$pair[0]] = $pair[1];
             }
         }
 
