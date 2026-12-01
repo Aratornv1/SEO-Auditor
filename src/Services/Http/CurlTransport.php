@@ -19,6 +19,7 @@ final class CurlTransport implements TransportInterface
         private readonly int $timeoutSeconds,
         private readonly string $userAgent,
         private readonly SizeLimitValidator $sizeLimit,
+        private readonly int $maxRedirects = 5,
     ) {
     }
 
@@ -60,7 +61,7 @@ final class CurlTransport implements TransportInterface
     {
         $options = [
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => self::MAX_REDIRECTS,
+            CURLOPT_MAXREDIRS => $this->maxRedirects,
             CURLOPT_CONNECTTIMEOUT => min(5, $this->timeoutSeconds),
             CURLOPT_TIMEOUT => $this->timeoutSeconds,
             CURLOPT_USERAGENT => $this->userAgent,

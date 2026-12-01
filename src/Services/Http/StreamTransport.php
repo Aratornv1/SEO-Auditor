@@ -20,6 +20,7 @@ final class StreamTransport implements TransportInterface
         private readonly int $timeoutSeconds,
         private readonly string $userAgent,
         private readonly SizeLimitValidator $sizeLimit,
+        private readonly int $maxRedirects = 5,
     ) {
     }
 
@@ -59,7 +60,7 @@ final class StreamTransport implements TransportInterface
                 'method' => 'GET',
                 'timeout' => $this->timeoutSeconds,
                 'follow_location' => 1,
-                'max_redirects' => self::MAX_REDIRECTS,
+                'max_redirects' => $this->maxRedirects,
                 'user_agent' => $this->userAgent,
                 'ignore_errors' => true,
                 'header' => "Accept: text/html,application/xhtml+xml\r\n",
