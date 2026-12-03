@@ -212,7 +212,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 - the total time limit per request is 10 s (the same for cURL and for the PHP streams fallback);
 - the response must be an HTML page: `text/html` and `application/xhtml+xml` are accepted, while SVG, RSS/Atom, and other XML types are rejected with an explanation (a missing `Content-Type` is allowed);
 - the status must be 2xx, while 4xx, 5xx, and an unfinished redirect produce a clear error;
-- the encoding is detected from the BOM, the `Content-Type` header, and the `<meta charset>` tag, so sites in `windows-1251`, `KOI8-R`, and `ISO-8859-x` are read correctly.
+- the encoding is detected from the BOM, the `Content-Type` header, and the `<meta charset>` tag, so sites in `windows-1251`, `KOI8-R`, and `ISO-8859-x` are read correctly. Only text encodings are accepted: a declared `BASE64`, `UUENCODE` or similar value is ignored, as is a `utf-16`/`utf-32` claim made only in `<meta>`, and a page that is empty after decoding is reported as an empty response.
 
 ## Limitations
 
