@@ -9,6 +9,7 @@ use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Validation\DocumentLimitValidator;
 use DOMXPath;
 use Throwable;
 
@@ -20,6 +21,7 @@ final class Analyzer
     public function __construct(
         private readonly HtmlProviderInterface $htmlProvider,
         private readonly XPathFactory $xpathFactory = new XPathFactory(),
+        private readonly DocumentLimitValidator $documentLimits = new DocumentLimitValidator(),
     ) {
     }
 
@@ -35,7 +37,9 @@ final class Analyzer
      */
     public function analyze(string $url): AuditReport
     {
-        $xpath = $this->xpathFactory->create($this->htmlProvider->fetch($url));
+        $html = $this->htmlProvider->fetch($url);
+        $this->documentLimits->assertCanBeParsed($url, $html);
+        $xpath = $this->xpathFactory->create($html);
 
         $results = [];
         foreach ($this->rules as $rule) {
