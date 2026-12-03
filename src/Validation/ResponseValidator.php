@@ -18,7 +18,15 @@ final class ResponseValidator
         $this->assertSuccessfulStatus($url, $response->status);
         $this->assertHtml($url, $response->contentType);
 
-        if (trim($response->body) === '') {
+        $this->assertNotEmpty($url, $response->body);
+    }
+
+    /**
+     * @throws FetchException
+     */
+    public function assertNotEmpty(string $url, string $body): void
+    {
+        if (trim($body) === '') {
             throw new FetchException(sprintf('Empty response from %s', $url));
         }
     }

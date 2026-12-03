@@ -25,6 +25,8 @@ if (!class_exists(Analyzer::class)) {
     exit(2);
 }
 
+ini_set('display_errors', 'stderr');
+
 $usage = static function (): string {
     $default = ByteSize::default()->megabytes();
     $ceiling = OptionValidator::MAX_SIZE_CEILING_MB;
