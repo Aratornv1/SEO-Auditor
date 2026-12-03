@@ -19,6 +19,9 @@ use Throwable;
 
 final class Cli
 {
+    public const OUT_OF_MEMORY = 'Not enough memory to analyse the page. '
+        . 'Lower --max-size or raise memory_limit.';
+
     /** @var Closure(ByteSize): HtmlProviderInterface */
     private readonly Closure $providerFactory;
 
@@ -43,6 +46,7 @@ final class Cli
         private readonly AnalyzerFactory $analyzerFactory = new AnalyzerFactory(),
         private readonly ViewFactory $viewFactory = new ViewFactory(),
         private readonly ExitCodeResolver $exitCodes = new ExitCodeResolver(),
+        private readonly OutOfMemoryGuard $memoryGuard = new OutOfMemoryGuard(),
     ) {
         $this->providerFactory = $providerFactory ?? (new PageFetcherFactory())->create(...);
         $this->out = $out ?? STDOUT;
@@ -86,6 +90,7 @@ final class Cli
     private function runAudit(CliOptions $options): ExitCode
     {
         $view = $this->viewFactory->create($options, $this->colorAllowed);
+        $this->memoryGuard->arm($this->errorStream($options), $view->renderError($options->url, self::OUT_OF_MEMORY));
 
         try {
             $htmlProvider = ($this->providerFactory)($options->maxSize);
@@ -97,6 +102,8 @@ final class Cli
             return $this->exitCodes->resolve($report->results, $options->strict);
         } catch (Throwable $exception) {
             return $this->reportAuditError($options, $view, $exception);
+        } finally {
+            $this->memoryGuard->disarm();
         }
     }
 
@@ -123,9 +130,17 @@ final class Cli
         string $message,
         ExitCode $exitCode,
     ): ExitCode {
-        fwrite($options->isJson() ? $this->out : $this->err, $view->renderError($options->url, $message));
+        fwrite($this->errorStream($options), $view->renderError($options->url, $message));
 
         return $exitCode;
+    }
+
+    /**
+     * @return resource
+     */
+    private function errorStream(CliOptions $options)
+    {
+        return $options->isJson() ? $this->out : $this->err;
     }
 
     private function reportUsageError(UsageException $exception): ExitCode
