@@ -50,7 +50,7 @@ Text taken from a page or a server is made safe to print: the terminal report re
 
 | Option | Purpose |
 |--------|---------|
-| `--max-size=N` | Reject pages larger than N megabytes (default `2`, maximum `100`, fractional values such as `0.5` are allowed). The `--max-size 3` form also works |
+| `--max-size=N` | Reject pages larger than N megabytes (default `2`, maximum `8`, fractional values such as `0.5` are allowed). The `--max-size 3` form also works |
 | `--format=F` | Output format: `text` (default, the report below) or `json` (one JSON object, see below). The `--format json` form also works |
 | `--strict` | Treat warnings as failures: exit code `1` if any rule returns `warning` or `error`. Useful in CI that should allow zero findings |
 | `--extra-rules` | Also run the optional rules (see [Optional rules](#optional-rules)) after the standard ten |
@@ -110,7 +110,7 @@ src/
 └── Services/        the logic
     ├── Analyzer.php        core: addRule(), HTML loading, running the rules
     ├── XPathFactory.php    HTML → DOMXPath
-    ├── Cli/                one command line run: Cli, ArgumentParser, ParsedArguments, AnalyzerFactory, ExitCodeResolver
+    ├── Cli/                one command line run: Cli, ArgumentParser, ParsedArguments, AnalyzerFactory, ExitCodeResolver, OutOfMemoryGuard
     ├── Http/               PageFetcherFactory, PageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
@@ -217,6 +217,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 ## Limitations
 
 - **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxSize` argument of `PageFetcherFactory::create()`, for example `(new PageFetcherFactory())->create(ByteSize::fromMegabytes(5))`) is rejected. A typical page weighs up to 700 KB, and the process then uses ~28–32 MB of memory. The parsed DOM tree takes roughly 30 times the HTML size, so a 4.8 MB page would need ~150 MB. The limit keeps the worst case under control.
+- **Running out of memory.** The command line accepts at most 8 MB for `--max-size`; the library accepts any size. If PHP still runs out of memory, the command reports it (as JSON with `--format=json`) and exits with code 3. This does not help when the operating system kills the process.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.
