@@ -66,7 +66,7 @@ final class CliTest extends TestCase
         yield 'not a number' => [['--max-size=abc', 'http://127.0.0.1:1/']];
         yield 'zero' => [['--max-size=0', 'http://127.0.0.1:1/']];
         yield 'negative' => [['--max-size=-5', 'http://127.0.0.1:1/']];
-        yield 'above ceiling' => [['--max-size=101', 'http://127.0.0.1:1/']];
+        yield 'above ceiling' => [['--max-size=' . (OptionValidator::MAX_SIZE_CEILING_MB + 1), 'http://127.0.0.1:1/']];
         yield 'missing value' => [['http://127.0.0.1:1/', '--max-size']];
         yield 'empty value' => [['--max-size=', 'http://127.0.0.1:1/']];
     }

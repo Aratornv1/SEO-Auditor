@@ -10,7 +10,7 @@ use Aratornv1\SeoChecker\Models\OutputFormat;
 
 final class OptionValidator
 {
-    public const MAX_SIZE_CEILING_MB = 100;
+    public const MAX_SIZE_CEILING_MB = 8;
 
     /**
      * @throws UsageException
