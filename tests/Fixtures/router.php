@@ -17,6 +17,10 @@ switch ($path) {
         header('Location: /redirect-loop', true, 302);
         break;
 
+    case '/redirect-internal':
+        header('Location: http://169.254.169.254/latest/meta-data', true, 302);
+        break;
+
     case '/redirect-to-file':
         header('Location: file:///etc/passwd', true, 302);
         break;
