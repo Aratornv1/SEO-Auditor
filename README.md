@@ -6,7 +6,7 @@ A command line SEO auditor for web pages, written in plain PHP.
 
 - PHP `^8.5`
 - `dom` and `mbstring` extensions
-- `curl` extension (recommended; PHP streams are used without it)
+- `curl` extension
 - Composer 2
 
 ## Installation
