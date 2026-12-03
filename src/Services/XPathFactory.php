@@ -9,6 +9,8 @@ use DOMXPath;
 
 final class XPathFactory
 {
+    private const UTF8_BOM = "\xEF\xBB\xBF";
+
     public function create(string $html): DOMXPath
     {
         $document = new DOMDocument();
@@ -16,7 +18,7 @@ final class XPathFactory
         $previous = libxml_use_internal_errors(true);
 
         try {
-            $document->loadHTML($html === '' ? '<html></html>' : $this->toAsciiEntities($html), LIBXML_PARSEHUGE);
+            $document->loadHTML($this->toUtf8Input($html === '' ? '<html></html>' : $html), LIBXML_PARSEHUGE);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
@@ -25,8 +27,17 @@ final class XPathFactory
         return new DOMXPath($document);
     }
 
-    private function toAsciiEntities(string $html): string
+    /**
+     * @return non-empty-string
+     */
+    private function toUtf8Input(string $html): string
     {
-        return mb_encode_numericentity($html, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
+        if (!mb_check_encoding($html, 'UTF-8')) {
+            $html = mb_scrub($html, 'UTF-8');
+        }
+
+        $html = preg_replace('~(<meta\b[^>]*?)\bcharset(?=\s*=)~i', '$1data-encoding', $html) ?? $html;
+
+        return self::UTF8_BOM . $html;
     }
 }
