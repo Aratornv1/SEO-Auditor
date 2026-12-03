@@ -60,4 +60,13 @@ final class XPathFactoryTest extends TestCase
 
         self::assertStringContainsString('bad', XPathHelper::stringValue($xpath, '//head/title'));
     }
+
+    public function testTextBlocksOverTenMillionBytesAreNotTruncated(): void
+    {
+        $text = str_repeat('word ', 2_100_000);
+
+        $xpath = (new XPathFactory())->create("<html><body><p>{$text}</p></body></html>");
+
+        self::assertSame(strlen($text), strlen(XPathHelper::stringValue($xpath, '//p')));
+    }
 }

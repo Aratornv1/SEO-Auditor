@@ -16,7 +16,7 @@ final class XPathFactory
         $previous = libxml_use_internal_errors(true);
 
         try {
-            $document->loadHTML($html === '' ? '<html></html>' : $this->toAsciiEntities($html));
+            $document->loadHTML($html === '' ? '<html></html>' : $this->toAsciiEntities($html), LIBXML_PARSEHUGE);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
