@@ -31,7 +31,7 @@ final class CharsetDetector
         $head = substr($body, 0, self::SNIFF_BYTES);
 
         if (preg_match('/<meta[^>]+charset\s*=\s*["\']?\s*([a-zA-Z0-9_:.\-]+)/i', $head, $matches) === 1) {
-            return $matches[1];
+            return preg_match('/^utf-?(16|32)/i', $matches[1]) === 1 ? null : $matches[1];
         }
 
         return null;

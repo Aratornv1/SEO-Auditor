@@ -26,6 +26,9 @@ final class PageFetcher implements HtmlProviderInterface
 
         $this->responseValidator->assertValid($url, $response);
 
-        return Charset::toUtf8($response->body, $response->contentType);
+        $html = Charset::toUtf8($response->body, $response->contentType);
+        $this->responseValidator->assertNotEmpty($url, $html);
+
+        return $html;
     }
 }
