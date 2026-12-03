@@ -57,6 +57,24 @@ final class ArgumentParser
 
     /**
      * @param list<string> $args
+     */
+    public function requestsJson(array $args): bool
+    {
+        foreach ($args as $index => $argument) {
+            if ($argument === '--') {
+                return false;
+            }
+
+            if ($argument === '--format=json' || ($argument === '--format' && ($args[$index + 1] ?? '') === 'json')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<string> $args
      *
      * @throws UsageException
      */

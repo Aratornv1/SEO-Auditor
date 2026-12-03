@@ -13,6 +13,7 @@ use Aratornv1\SeoChecker\Models\CliOptions;
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
 use Aratornv1\SeoChecker\Services\Support\OutputSanitizer;
+use Aratornv1\SeoChecker\View\JsonView;
 use Aratornv1\SeoChecker\View\ViewFactory;
 use Closure;
 use Throwable;
@@ -75,7 +76,9 @@ final class Cli
         try {
             $options = $this->parser->parse($args);
         } catch (UsageException $exception) {
-            return $this->reportUsageError($exception);
+            return $this->parser->requestsJson($args)
+                ? $this->reportUsageErrorAsJson($exception)
+                : $this->reportUsageError($exception);
         }
 
         if ($options->help) {
@@ -141,6 +144,14 @@ final class Cli
     private function errorStream(CliOptions $options)
     {
         return $options->isJson() ? $this->out : $this->err;
+    }
+
+    private function reportUsageErrorAsJson(UsageException $exception): ExitCode
+    {
+        $message = $exception->getMessage() !== '' ? $exception->getMessage() : 'No URL to check.';
+        fwrite($this->out, (new JsonView())->renderError('', $message));
+
+        return ExitCode::Usage;
     }
 
     private function reportUsageError(UsageException $exception): ExitCode

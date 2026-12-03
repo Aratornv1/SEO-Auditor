@@ -41,6 +41,27 @@ final class CliRunnerTest extends TestCase
         self::assertStringContainsString('Usage: seo-check', $out);
     }
 
+    public function testArgumentErrorsAreJsonWhenJsonIsRequested(): void
+    {
+        foreach ([['--format=json', '--bogus', 'a.com'], ['--max-size=999', '--format', 'json', 'a.com']] as $args) {
+            [$code, $out, $err] = $this->runCli($args);
+
+            self::assertSame(ExitCode::Usage->value, $code);
+            self::assertSame('', $err);
+            $decoded = json_decode($out, true);
+            self::assertIsArray($decoded);
+            self::assertSame(['url', 'error'], array_keys($decoded));
+        }
+    }
+
+    public function testMissingUrlIsReportedAsJson(): void
+    {
+        [$code, $out] = $this->runCli(['--format=json']);
+
+        self::assertSame(ExitCode::Usage->value, $code);
+        self::assertSame(['url' => '', 'error' => 'No URL to check.'], json_decode($out, true));
+    }
+
     public function testSchemeIsAddedToUrlsWithoutOne(): void
     {
         $provider = $this->provider(['https://example.com' => $this->fixture('good.html')]);
