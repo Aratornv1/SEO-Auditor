@@ -93,7 +93,7 @@ php bin/seo-check --format=json example.com | jq '.results[] | select(.status ==
 {"url":"https://example.com","results":[{"rule":"Title","status":"warning","message":"Title is too short (4 characters, recommended 30–60)"}, ...]}
 ```
 
-If the page cannot be downloaded, stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error during the audit uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) are printed to stderr as plain text. So is an unexpected error that happens outside the audit or while the JSON output is being written.
+If the page cannot be downloaded, stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error during the audit uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) use the same shape with an empty `url`. Plain text on stderr is used only for an unexpected error that happens outside the audit or while the JSON output is being written.
 
 ## Architecture
 
@@ -105,7 +105,7 @@ src/
 ├── Interfaces/      all contracts: RuleInterface, HtmlProviderInterface, TransportInterface, ViewInterface
 ├── Models/          data objects: Outcome, Status, AuditReport, StatusSummary, OutputFormat, ByteSize, ViewportSettings, CliOptions, HttpResponse, ExitCode
 ├── Exception/       FetchException, UsageException
-├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, OptionValidator
+├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, DocumentLimitValidator, OptionValidator
 ├── View/            all rendering: ConsoleView (terminal), JsonView (--format=json), ViewFactory
 └── Services/        the logic
     ├── Analyzer.php        core: addRule(), HTML loading, running the rules
@@ -217,6 +217,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 ## Limitations
 
 - **Page size.** A response larger than 2 MB (configurable via `--max-size` or the `maxSize` argument of `PageFetcherFactory::create()`, for example `(new PageFetcherFactory())->create(ByteSize::fromMegabytes(5))`) is rejected. Memory use depends on how dense the markup is. For a page made of many small elements the process peaked at about 41 MB for 0.7 MB of HTML, 136 MB for 4.8 MB and 211 MB for 8 MB (measured on Windows with PHP 8.5), most of it outside the PHP `memory_limit`. Pages that are mostly text need less. The limit keeps the worst case under control.
+- **Parsing limits.** `Analyzer` rejects a page over 24 MB of HTML (after conversion to UTF-8), a page with more than 1,000,000 `<` and `=` characters in total, and a page three times larger than the free PHP memory. This applies to library use too; pass your own `DocumentLimitValidator` to change the size and markup limits. The markup limit keeps the memory of the parsed tree, which `memory_limit` does not fully count, within a few hundred megabytes; it is not a hard guarantee.
 - **Running out of memory.** The command line accepts at most 8 MB for `--max-size`; the library accepts any size. If PHP still runs out of memory, the command reports it (as JSON with `--format=json`) and exits with code 3. This does not help when the operating system kills the process.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
