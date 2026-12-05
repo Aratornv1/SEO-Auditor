@@ -33,13 +33,7 @@ final class ViewportRule implements RuleInterface
             return Outcome::error('The viewport meta tag is missing (the page is not mobile friendly)');
         }
 
-        $content = '';
-        foreach ($tags as $tag) {
-            if (trim($tag) !== '') {
-                $content = $tag;
-                break;
-            }
-        }
+        $content = array_find($tags, static fn (string $tag): bool => trim($tag) !== '') ?? '';
 
         $settings = $this->parser->parse($content);
 

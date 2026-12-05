@@ -6,7 +6,7 @@ namespace Aratornv1\SeoChecker\Services\Cli;
 
 use Aratornv1\SeoChecker\Models\ExitCode;
 use Aratornv1\SeoChecker\Models\Outcome;
-use Aratornv1\SeoChecker\Models\Status;
+use Aratornv1\SeoChecker\Models\StatusSummary;
 
 final class ExitCodeResolver
 {
@@ -15,12 +15,9 @@ final class ExitCodeResolver
      */
     public function resolve(array $results, bool $strict): ExitCode
     {
-        foreach ($results as $result) {
-            if ($result->status === Status::Error || ($strict && $result->status === Status::Warning)) {
-                return ExitCode::Issues;
-            }
-        }
+        $summary = StatusSummary::fromResults($results);
+        $failed = $summary->error > 0 || ($strict && $summary->warning > 0);
 
-        return ExitCode::Ok;
+        return $failed ? ExitCode::Issues : ExitCode::Ok;
     }
 }

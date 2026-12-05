@@ -10,6 +10,7 @@ use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
+use DOMElement;
 
 final class TitleRule implements RuleInterface
 {
@@ -34,13 +35,7 @@ final class TitleRule implements RuleInterface
             return Outcome::error('The <title> tag is missing');
         }
 
-        $filled = [];
-        foreach ($titles as $title) {
-            $text = Text::normalize($title->textContent);
-            if ($text !== '') {
-                $filled[] = $text;
-            }
-        }
+        $filled = Text::nonEmpty(array_map(static fn (DOMElement $title): string => $title->textContent, $titles));
 
         if ($filled === []) {
             return Outcome::error('The <title> tag is empty');

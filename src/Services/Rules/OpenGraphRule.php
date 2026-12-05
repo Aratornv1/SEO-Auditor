@@ -9,6 +9,7 @@ use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\Url;
 
 final class OpenGraphRule implements RuleInterface
 {
@@ -32,7 +33,7 @@ final class OpenGraphRule implements RuleInterface
         $missing = [];
 
         foreach (self::REQUIRED_TAGS as $property) {
-            $value = $this->firstNonEmpty($this->meta->contentsByProperty($xpath, $property));
+            $value = Text::nonEmpty($this->meta->contentsByProperty($xpath, $property))[0] ?? null;
 
             if ($value === null) {
                 $missing[] = $property;
@@ -50,27 +51,12 @@ final class OpenGraphRule implements RuleInterface
             return Outcome::warning('Missing Open Graph tags: ' . implode(', ', $missing));
         }
 
-        if (preg_match('#^https?://#i', $values['og:image'] ?? '') !== 1) {
+        if (!Url::isAbsoluteHttp($values['og:image'] ?? '')) {
             return Outcome::warning(
                 'og:image must be an absolute URL (otherwise social networks will not show the image)',
             );
         }
 
         return Outcome::success('All basic Open Graph tags are present');
-    }
-
-    /**
-     * @param list<string> $contents
-     */
-    private function firstNonEmpty(array $contents): ?string
-    {
-        foreach ($contents as $content) {
-            $text = Text::normalize($content);
-            if ($text !== '') {
-                return $text;
-            }
-        }
-
-        return null;
     }
 }

@@ -39,4 +39,10 @@ final class TextTest extends TestCase
     {
         self::assertSame($expected, Text::formatCharacterCount($count));
     }
+
+    public function testNonEmptyNormalizesAndDropsBlankTexts(): void
+    {
+        self::assertSame(['a b', 'c'], Text::nonEmpty(['  ', " a \n b ", '', 'c']));
+        self::assertSame([], Text::nonEmpty([]));
+    }
 }
