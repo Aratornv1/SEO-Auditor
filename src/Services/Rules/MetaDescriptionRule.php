@@ -35,10 +35,7 @@ final class MetaDescriptionRule implements RuleInterface
             return Outcome::warning('The meta description tag is missing');
         }
 
-        $filled = array_values(array_filter(
-            array_map([Text::class, 'normalize'], $descriptions),
-            static fn (string $text): bool => $text !== '',
-        ));
+        $filled = Text::nonEmpty($descriptions);
 
         if ($filled === []) {
             return Outcome::warning('The meta description tag is empty');

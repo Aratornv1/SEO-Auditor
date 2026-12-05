@@ -22,6 +22,19 @@ final class Text
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
+    /**
+     * @param list<string> $texts
+     *
+     * @return list<string> the normalized texts that are not empty
+     */
+    public static function nonEmpty(array $texts): array
+    {
+        return array_values(array_filter(
+            array_map(self::normalize(...), $texts),
+            static fn (string $text): bool => $text !== '',
+        ));
+    }
+
     public static function length(string $text): int
     {
         return mb_strlen($text);

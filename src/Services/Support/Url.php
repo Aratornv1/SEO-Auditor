@@ -12,7 +12,7 @@ final class Url
 
     public static function isAbsoluteHttp(string $url): bool
     {
-        return preg_match('#^https?://[^\s/]+#i', $url) === 1;
+        return preg_match('#^https?://[^\s/?\#]+#i', $url) === 1;
     }
 
     public static function hasCredentials(string $url): bool

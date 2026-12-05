@@ -15,10 +15,7 @@ final class CanonicalLinkFinder
      */
     public function find(DOMXPath $xpath): array
     {
-        $query = sprintf(
-            "//head/link[contains(concat(' ', normalize-space(%s), ' '), ' canonical ')]",
-            XPathHelper::lowercaseExpression('@rel'),
-        );
+        $query = sprintf('//head/link[%s]', XPathHelper::hasTokenExpression('@rel', 'canonical'));
 
         return array_map(
             static fn (DOMElement $link): string => trim($link->getAttribute('href')),

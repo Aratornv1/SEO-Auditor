@@ -25,10 +25,7 @@ final class InsecureResourceFinder
      */
     public function findScriptsStylesAndFrames(DOMXPath $xpath): array
     {
-        $stylesheet = sprintf(
-            "//link[contains(concat(' ', normalize-space(%s), ' '), ' stylesheet ')]/@href",
-            XPathHelper::lowercaseExpression('@rel'),
-        );
+        $stylesheet = sprintf('//link[%s]/@href', XPathHelper::hasTokenExpression('@rel', 'stylesheet'));
 
         return $this->find($xpath, ['//script/@src', $stylesheet, '//iframe/@src', '//embed/@src', '//object/@data']);
     }

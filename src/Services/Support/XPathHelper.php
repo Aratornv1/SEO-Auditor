@@ -54,6 +54,15 @@ final class XPathHelper
         return sprintf("translate(%s, '%s', '%s')", $expression, self::UPPER, self::LOWER);
     }
 
+    public static function hasTokenExpression(string $attribute, string $token): string
+    {
+        return sprintf(
+            "contains(concat(' ', normalize-space(%s), ' '), ' %s ')",
+            self::lowercaseExpression($attribute),
+            $token,
+        );
+    }
+
     public static function countNodes(DOMXPath $xpath, string $expression): int
     {
         $value = $xpath->evaluate('count(' . $expression . ')');

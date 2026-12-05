@@ -32,6 +32,10 @@ final class OpenGraphRuleTest extends TestCase
         yield 'missing title' => [$page($description . $image), 'warning'];
         yield 'empty content counts as missing' => [$page($title . $description . $og('og:image', '')), 'warning'];
         yield 'whitespace content counts as missing' => [$page($title . $description . $og('og:image', '   ')), 'warning'];
+        yield 'image url without a host' => [$page($title . $description . $og('og:image', 'https://')), 'warning'];
+        yield 'image url with only a query' => [$page($title . $description . $og('og:image', 'https://?a=1')), 'warning'];
+        yield 'image url with only a fragment' => [$page($title . $description . $og('og:image', 'https://#top')), 'warning'];
+        yield 'upper case image scheme' => [$page($title . $description . $og('og:image', 'HTTPS://example.com/a.png')), 'success'];
         yield 'relative image url' => [$page($title . $description . $og('og:image', '/cover.png')), 'warning'];
         yield 'twitter tags do not replace og' => [
             $page('<meta name="twitter:title" content="T"><meta name="twitter:image" content="https://example.com/a.png">'),

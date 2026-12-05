@@ -42,4 +42,15 @@ final class XPathHelperTest extends TestCase
 
         self::assertSame([], XPathHelper::elements($xpath, '//h1'));
     }
+
+    public function testHasTokenExpressionMatchesAWholeTokenInAnyCase(): void
+    {
+        $xpath = (new XPathFactory())->create(
+            '<link rel="Preload  STYLESHEET" href="a"><link rel="stylesheets" href="b"><link href="c">',
+        );
+
+        $found = XPathHelper::elements($xpath, '//link[' . XPathHelper::hasTokenExpression('@rel', 'stylesheet') . ']');
+
+        self::assertSame(['a'], array_map(static fn (DOMElement $link): string => $link->getAttribute('href'), $found));
+    }
 }
