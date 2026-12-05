@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
-use DOMXPath;
 
 final class HtmlLangRule implements RuleInterface
 {
@@ -19,8 +19,10 @@ final class HtmlLangRule implements RuleInterface
         return 'HTML lang';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $lang = trim(XPathHelper::stringValue($xpath, '/html/@lang'));
 
         if ($lang === '') {

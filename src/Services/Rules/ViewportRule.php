@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Parsing\ViewportParser;
-use DOMXPath;
 
 final class ViewportRule implements RuleInterface
 {
@@ -23,8 +23,10 @@ final class ViewportRule implements RuleInterface
         return 'Viewport';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $tags = $this->meta->contentsByName($xpath, 'viewport');
 
         if ($tags === []) {

@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Models\ByteSize;
+use Aratornv1\SeoChecker\Services\Support\Text;
 use Closure;
 
 final class DocumentLimitValidator
@@ -31,19 +32,20 @@ final class DocumentLimitValidator
     public function assertCanBeParsed(string $url, string $html): void
     {
         $bytes = strlen($html);
+        $shownUrl = Text::shorten($url);
 
         if ($this->maxHtmlSize->isExceededBy($bytes)) {
-            throw new FetchException(sprintf('The page at %s is too large to analyse', $url));
+            throw new FetchException(sprintf('The page at %s is too large to analyse', $shownUrl));
         }
 
         if (substr_count($html, '<') + substr_count($html, '=') > $this->maxMarkupCharacters) {
-            throw new FetchException(sprintf('The page at %s has too much markup to analyse', $url));
+            throw new FetchException(sprintf('The page at %s has too much markup to analyse', $shownUrl));
         }
 
         $free = $this->freeMemory === null ? $this->remainingMemory() : ($this->freeMemory)();
 
         if ($free !== null && $bytes * self::MEMORY_PER_HTML_BYTE > $free) {
-            throw new FetchException(sprintf('Not enough free memory to analyse the page at %s', $url));
+            throw new FetchException(sprintf('Not enough free memory to analyse the page at %s', $shownUrl));
         }
     }
 

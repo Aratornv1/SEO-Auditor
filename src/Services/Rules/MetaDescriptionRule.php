@@ -6,10 +6,10 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use Aratornv1\SeoChecker\Services\Support\Text;
-use DOMXPath;
 
 final class MetaDescriptionRule implements RuleInterface
 {
@@ -25,8 +25,10 @@ final class MetaDescriptionRule implements RuleInterface
         return 'Meta description';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $descriptions = $this->meta->contentsByName($xpath, 'description');
 
         if ($descriptions === []) {

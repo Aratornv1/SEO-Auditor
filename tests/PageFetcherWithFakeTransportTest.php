@@ -16,7 +16,7 @@ final class PageFetcherWithFakeTransportTest extends TestCase
     {
         $fetcher = $this->fetcherReturning(new HttpResponse('<p>fake</p>', 200, 'text/html; charset=utf-8'));
 
-        self::assertSame('<p>fake</p>', $fetcher->fetch('https://example.com'));
+        self::assertSame('<p>fake</p>', $fetcher->fetch('https://example.com')->html);
     }
 
     public function testResponseFromAnyTransportIsValidated(): void
@@ -27,6 +27,39 @@ final class PageFetcherWithFakeTransportTest extends TestCase
         $this->expectExceptionMessage('404');
 
         $fetcher->fetch('https://example.com');
+    }
+
+    public function testCredentialsAreRemovedFromTheFinalUrl(): void
+    {
+        $response = new HttpResponse('<p>x</p>', 200, 'text/html', 'https://user:s3cret@example.com/a?b=c@d');
+
+        self::assertSame(
+            'https://example.com/a?b=c@d',
+            $this->fetcherReturning($response)->fetch('https://example.com')->url,
+        );
+    }
+
+    public function testAFailureAfterARedirectNamesTheFinalUrl(): void
+    {
+        $response = new HttpResponse('gone', 404, 'text/html', 'https://user:s3cret@example.com/new');
+
+        $this->expectException(FetchException::class);
+        $this->expectExceptionMessage('HTTP status 404 for https://example.com/new (redirected from https://example.com/old)');
+
+        $this->fetcherReturning($response)->fetch('https://example.com/old');
+    }
+
+    public function testALongFinalUrlIsShortenedInTheError(): void
+    {
+        $response = new HttpResponse('gone', 404, 'text/html', 'https://example.com/' . str_repeat('a', 5_000));
+
+        try {
+            $this->fetcherReturning($response)->fetch('https://example.com/old');
+            self::fail('A 404 response must be rejected.');
+        } catch (FetchException $exception) {
+            self::assertLessThan(300, mb_strlen($exception->getMessage()));
+            self::assertStringContainsString('redirected from https://example.com/old', $exception->getMessage());
+        }
     }
 
     private function fetcherReturning(HttpResponse $response): PageFetcher

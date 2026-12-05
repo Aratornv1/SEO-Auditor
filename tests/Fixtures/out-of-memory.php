@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\FetchedPage;
 use Aratornv1\SeoChecker\Services\Cli\Cli;
 
 require __DIR__ . '/../../vendor/autoload.php';
@@ -10,9 +11,9 @@ require __DIR__ . '/../../vendor/autoload.php';
 ini_set('display_errors', 'stderr');
 
 $provider = new class implements HtmlProviderInterface {
-    public function fetch(string $url): string
+    public function fetch(string $url): FetchedPage
     {
-        return str_repeat('a', 64 * 1024 * 1024);
+        return new FetchedPage($url, str_repeat('a', 64 * 1024 * 1024));
     }
 };
 

@@ -9,6 +9,7 @@ use Aratornv1\SeoChecker\Interfaces\NetworkPolicyInterface;
 use Aratornv1\SeoChecker\Interfaces\TransportInterface;
 use Aratornv1\SeoChecker\Models\HttpResponse;
 use Aratornv1\SeoChecker\Services\Support\Text;
+use Aratornv1\SeoChecker\Services\Support\Url;
 use Aratornv1\SeoChecker\Validation\SizeLimitValidator;
 use Aratornv1\SeoChecker\Validation\UrlValidator;
 use Closure;
@@ -47,7 +48,22 @@ final class CurlTransport implements TransportInterface
     private function requestWithPolicy(string $url, NetworkPolicyInterface $policy): HttpResponse
     {
         $deadline = microtime(true) + $this->timeoutSeconds;
+        $requestedUrl = $url;
 
+        try {
+            return $this->followRedirects($url, $policy, $deadline);
+        } catch (FetchException $exception) {
+            throw $exception->afterRedirect($requestedUrl, $url);
+        }
+    }
+
+    /**
+     * @param-out string $url the last requested address
+     *
+     * @throws FetchException
+     */
+    private function followRedirects(string &$url, NetworkPolicyInterface $policy, float $deadline): HttpResponse
+    {
         for ($redirects = 0; $redirects <= $this->maxRedirects; $redirects++) {
             $this->urlValidator->assertValid($url);
             $options = $this->policyOptions($url, $policy);
@@ -111,29 +127,70 @@ final class CurlTransport implements TransportInterface
 
         $body = '';
         $tooLarge = false;
+        $headers = [];
 
         curl_setopt_array(
             $handle,
-            $this->buildOptions($this->createBodyWriter($body, $tooLarge), $timeoutMs) + $extraOptions,
+            $this->buildOptions($this->createBodyWriter($body, $tooLarge), $timeoutMs)
+                + [CURLOPT_HEADERFUNCTION => $this->createHeaderCollector($headers)]
+                + $extraOptions,
         );
 
         $ok = curl_exec($handle);
 
-        if ($tooLarge) {
-            throw $this->sizeLimit->createTooLargeException($url);
-        }
-
-        if ($ok === false) {
-            throw new FetchException(sprintf('Could not download %s: %s', $url, curl_error($handle)));
+        if ($tooLarge || $ok === false) {
+            throw $this->createFailure($handle, $url, $tooLarge);
         }
 
         $response = new HttpResponse(
             $body,
             (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
             (string) curl_getinfo($handle, CURLINFO_CONTENT_TYPE),
+            curl_getinfo($handle, CURLINFO_REDIRECT_COUNT) > 0
+                ? (string) curl_getinfo($handle, CURLINFO_EFFECTIVE_URL)
+                : $url,
+            $headers,
         );
 
         return [$response, (string) curl_getinfo($handle, CURLINFO_REDIRECT_URL)];
+    }
+
+    private function createFailure(CurlHandle $handle, string $url, bool $tooLarge): FetchException
+    {
+        $failedUrl = curl_getinfo($handle, CURLINFO_REDIRECT_COUNT) > 0
+            ? Url::withoutCredentials((string) curl_getinfo($handle, CURLINFO_EFFECTIVE_URL))
+            : $url;
+
+        $failure = $tooLarge
+            ? $this->sizeLimit->createTooLargeException($failedUrl)
+            : new FetchException(sprintf(
+                'Could not download %s: %s',
+                Text::shorten($failedUrl),
+                curl_error($handle),
+            ));
+
+        return $failure->afterRedirect($url, $failedUrl);
+    }
+
+    /**
+     * @param array<string, list<string>> $headers
+     *
+     * @param-out array<string, list<string>> $headers
+     *
+     * @return Closure(mixed, string): int
+     */
+    private function createHeaderCollector(array &$headers): Closure
+    {
+        return static function (mixed $curl, string $line) use (&$headers): int {
+            if (str_starts_with($line, 'HTTP/')) {
+                $headers = [];
+            } elseif (str_contains($line, ':')) {
+                [$name, $value] = explode(':', $line, 2);
+                $headers[strtolower(trim($name))][] = trim($value);
+            }
+
+            return strlen($line);
+        };
     }
 
     /**

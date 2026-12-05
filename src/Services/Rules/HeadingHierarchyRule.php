@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Support\ExampleList;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
-use DOMXPath;
 
 final class HeadingHierarchyRule implements RuleInterface
 {
@@ -19,8 +19,10 @@ final class HeadingHierarchyRule implements RuleInterface
         return 'Heading hierarchy';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $headings = XPathHelper::elements($xpath, '//h1 | //h2 | //h3 | //h4 | //h5 | //h6');
 
         if ($headings === []) {

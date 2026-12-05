@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\InsecureResourceFinder;
 use Aratornv1\SeoChecker\Services\Support\ExampleList;
-use DOMXPath;
 
 final class MixedContentRule implements RuleInterface
 {
@@ -24,8 +24,18 @@ final class MixedContentRule implements RuleInterface
         return 'Mixed content';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        if ($page->wasDowngradedFromHttps()) {
+            return Outcome::warning('The HTTPS address redirects to plain HTTP, so the page is not protected');
+        }
+
+        if (!$page->isHttps()) {
+            return Outcome::success('The page is not served over HTTPS, so mixed content does not apply');
+        }
+
+        $xpath = $page->xpath;
+
         $scriptsStylesAndFrames = $this->resources->findScriptsStylesAndFrames($xpath);
 
         if ($scriptsStylesAndFrames !== []) {

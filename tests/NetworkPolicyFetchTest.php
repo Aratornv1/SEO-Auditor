@@ -38,15 +38,16 @@ final class NetworkPolicyFetchTest extends TestCase
 
     public function testRedirectsAreFollowedWhenEveryHopIsAllowed(): void
     {
-        $html = $this->fetcher($this->loopbackOnly())->fetch(self::$server->url('/redirect'));
+        $page = $this->fetcher($this->loopbackOnly())->fetch(self::$server->url('/redirect'));
 
-        self::assertStringContainsString('Fixture page', $html);
+        self::assertStringContainsString('Fixture page', $page->html);
+        self::assertSame(self::$server->url('/ok'), $page->url);
     }
 
     public function testRedirectToARefusedAddressIsNotRequested(): void
     {
         $this->expectException(FetchException::class);
-        $this->expectExceptionMessage('Refused 169.254.169.254');
+        $this->expectExceptionMessageMatches('~^Refused 169\.254\.169\.254 \(redirected from \S+/redirect-internal\)$~');
 
         $this->fetcher($this->loopbackOnly())->fetch(self::$server->url('/redirect-internal'));
     }
@@ -70,7 +71,7 @@ final class NetworkPolicyFetchTest extends TestCase
     {
         $url = str_replace('127.0.0.1', 'pinned.invalid', self::$server->url('/ok'));
 
-        self::assertStringContainsString('Fixture page', $this->fetcher($this->loopbackOnly())->fetch($url));
+        self::assertStringContainsString('Fixture page', $this->fetcher($this->loopbackOnly())->fetch($url)->html);
     }
 
     public function testAddressIsCheckedAgainBeforeTheRequestIsSent(): void

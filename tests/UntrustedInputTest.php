@@ -10,6 +10,7 @@ use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\HttpResponse;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Cli\ArgumentParser;
 use Aratornv1\SeoChecker\Services\Rules\CanonicalRule;
 use Aratornv1\SeoChecker\Services\Rules\HtmlLangRule;
@@ -136,7 +137,7 @@ final class UntrustedInputTest extends TestCase
     #[DataProvider('longValueProvider')]
     public function testValuesFromThePageAreShortened(RuleInterface $rule, string $html): void
     {
-        $message = $rule->check((new XPathFactory())->create($html))->message;
+        $message = $rule->check(new PageContext('https://example.com', (new XPathFactory())->create($html)))->message;
 
         self::assertStringContainsString('…', $message);
         self::assertLessThan(400, mb_strlen($message));

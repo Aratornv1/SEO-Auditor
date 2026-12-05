@@ -6,8 +6,8 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
-use DOMXPath;
 
 final class ImageAltRule implements RuleInterface
 {
@@ -18,8 +18,10 @@ final class ImageAltRule implements RuleInterface
         return 'Image alt';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $total = XPathHelper::countNodes($xpath, '//img');
 
         if ($total === 0) {

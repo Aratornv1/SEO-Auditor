@@ -6,6 +6,7 @@ namespace Aratornv1\SeoChecker\Tests\Support;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\FetchedPage;
 
 final class StubHtmlProvider implements HtmlProviderInterface
 {
@@ -19,10 +20,12 @@ final class StubHtmlProvider implements HtmlProviderInterface
     {
     }
 
-    public function fetch(string $url): string
+    public function fetch(string $url): FetchedPage
     {
         $this->requested[] = $url;
 
-        return $this->pages[$url] ?? throw new FetchException('Could not download ' . $url);
+        $html = $this->pages[$url] ?? throw new FetchException('Could not download ' . $url);
+
+        return new FetchedPage($url, $html);
     }
 }

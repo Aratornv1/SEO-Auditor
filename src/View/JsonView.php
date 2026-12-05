@@ -18,6 +18,7 @@ final class JsonView implements ViewInterface
     {
         return $this->encode([
             'url' => $report->url,
+            ...($report->wasRedirected() ? ['requestedUrl' => $report->requestedUrl] : []),
             'results' => array_map(
                 static fn (Outcome $result): array => [
                     'rule' => $result->ruleName,

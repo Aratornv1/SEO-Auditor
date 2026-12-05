@@ -6,8 +6,8 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\RobotsDirectiveReader;
-use DOMXPath;
 
 final class RobotsMetaRule implements RuleInterface
 {
@@ -21,20 +21,27 @@ final class RobotsMetaRule implements RuleInterface
         return 'Robots meta';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
-        $directives = $this->directiveReader->read($xpath);
+        $fromMeta = $this->directiveReader->read($page->xpath);
+        $fromHeader = $this->directiveReader->readHeaderValues($page->headerValues('x-robots-tag'));
 
-        if (in_array('noindex', $directives, true) || in_array('none', $directives, true)) {
-            return Outcome::error('The page is blocked from indexing (noindex in meta robots)');
+        foreach (['meta robots' => $fromMeta, 'the X-Robots-Tag header' => $fromHeader] as $source => $directives) {
+            if (in_array('noindex', $directives, true) || in_array('none', $directives, true)) {
+                return Outcome::error(sprintf('The page is blocked from indexing (noindex in %s)', $source));
+            }
         }
 
-        if (in_array('nofollow', $directives, true)) {
-            return Outcome::warning('Links on the page are not followed (nofollow in meta robots)');
+        foreach (['meta robots' => $fromMeta, 'the X-Robots-Tag header' => $fromHeader] as $source => $directives) {
+            if (in_array('nofollow', $directives, true)) {
+                return Outcome::warning(sprintf('Links on the page are not followed (nofollow in %s)', $source));
+            }
         }
 
-        if ($directives === []) {
-            return Outcome::success('No indexing restrictions (no meta robots, the default applies)');
+        if ($fromMeta === [] && $fromHeader === []) {
+            return Outcome::success(
+                'No indexing restrictions (nothing applies in meta robots or X-Robots-Tag, so the default is used)'
+            );
         }
 
         return Outcome::success('The page can be indexed');

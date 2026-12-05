@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Interfaces;
 
 use Aratornv1\SeoChecker\Models\Outcome;
-use DOMXPath;
+use Aratornv1\SeoChecker\Models\PageContext;
 
 interface RuleInterface
 {
     public function getName(): string;
 
-    public function check(DOMXPath $xpath): Outcome;
+    public function check(PageContext $page): Outcome;
 }

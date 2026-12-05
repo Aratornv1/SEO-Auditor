@@ -27,7 +27,7 @@ final class ResponseValidator
     public function assertNotEmpty(string $url, string $body): void
     {
         if (trim($body) === '') {
-            throw new FetchException(sprintf('Empty response from %s', $url));
+            throw new FetchException(sprintf('Empty response from %s', Text::shorten($url)));
         }
     }
 
@@ -35,8 +35,8 @@ final class ResponseValidator
     {
         if ($status < 200 || $status >= 300) {
             throw new FetchException($status === 0
-                ? sprintf('The server returned an invalid response for %s', $url)
-                : sprintf('The server responded with HTTP status %d for %s', $status, $url));
+                ? sprintf('The server returned an invalid response for %s', Text::shorten($url))
+                : sprintf('The server responded with HTTP status %d for %s', $status, Text::shorten($url)));
         }
     }
 
@@ -49,7 +49,7 @@ final class ResponseValidator
         if (preg_match('#^\s*(text/html|application/xhtml\+xml)\s*(;|$)#i', $contentType) !== 1) {
             throw new FetchException(sprintf(
                 '%s is not an HTML page (Content-Type: %s)',
-                $url,
+                Text::shorten($url),
                 Text::shorten($contentType),
             ));
         }

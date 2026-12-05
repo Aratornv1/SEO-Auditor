@@ -7,11 +7,13 @@ namespace Aratornv1\SeoChecker\Tests;
 use Aratornv1\SeoChecker\Exception\FetchException;
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
+use Aratornv1\SeoChecker\Models\FetchedPage;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\Analyzer;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
-use DOMXPath;
+use Aratornv1\SeoChecker\Validation\DocumentLimitValidator;
 use PHPUnit\Framework\TestCase;
 
 final class AnalyzerTest extends TestCase
@@ -43,9 +45,9 @@ final class AnalyzerTest extends TestCase
                 return 'Probe';
             }
 
-            public function check(DOMXPath $xpath): Outcome
+            public function check(PageContext $page): Outcome
             {
-                return Outcome::success(XPathHelper::stringValue($xpath, '//head/title'));
+                return Outcome::success(XPathHelper::stringValue($page->xpath, '//head/title'));
             }
         };
 
@@ -64,7 +66,7 @@ final class AnalyzerTest extends TestCase
                 return 'Broken';
             }
 
-            public function check(DOMXPath $xpath): Outcome
+            public function check(PageContext $page): Outcome
             {
                 throw new \RuntimeException('boom');
             }
@@ -88,7 +90,7 @@ final class AnalyzerTest extends TestCase
                 throw new \RuntimeException('no name');
             }
 
-            public function check(DOMXPath $xpath): Outcome
+            public function check(PageContext $page): Outcome
             {
                 return Outcome::success('never reached');
             }
@@ -113,7 +115,7 @@ final class AnalyzerTest extends TestCase
                 return 'Wrong';
             }
 
-            public function check(DOMXPath $xpath): Outcome
+            public function check(PageContext $page): Outcome
             {
                 return ['status' => 'success', 'message' => 'ok']; // @phpstan-ignore return.type (deliberate)
             }
@@ -131,7 +133,7 @@ final class AnalyzerTest extends TestCase
     public function testFetchFailureIsPropagated(): void
     {
         $provider = new class implements HtmlProviderInterface {
-            public function fetch(string $url): string
+            public function fetch(string $url): FetchedPage
             {
                 throw new FetchException('offline');
             }
@@ -142,6 +144,26 @@ final class AnalyzerTest extends TestCase
         (new Analyzer($provider))->analyze('https://example.com');
     }
 
+    public function testALimitFailureAfterARedirectNamesBothAddressesShortened(): void
+    {
+        $provider = new class implements HtmlProviderInterface {
+            public function fetch(string $url): FetchedPage
+            {
+                return new FetchedPage('https://example.com/' . str_repeat('a', 5_000), '<p></p>');
+            }
+        };
+
+        try {
+            (new Analyzer($provider, documentLimits: new DocumentLimitValidator(maxMarkupCharacters: 1)))
+                ->analyze('https://example.com/old');
+            self::fail('The markup limit must apply.');
+        } catch (FetchException $exception) {
+            self::assertLessThan(300, mb_strlen($exception->getMessage()));
+            self::assertStringContainsString('too much markup', $exception->getMessage());
+            self::assertStringContainsString('redirected from https://example.com/old', $exception->getMessage());
+        }
+    }
+
     private function providerReturning(string $html): HtmlProviderInterface
     {
         return new class ($html) implements HtmlProviderInterface {
@@ -149,9 +171,9 @@ final class AnalyzerTest extends TestCase
             {
             }
 
-            public function fetch(string $url): string
+            public function fetch(string $url): FetchedPage
             {
-                return $this->html;
+                return new FetchedPage($url, $this->html);
             }
         };
     }
@@ -171,7 +193,7 @@ final class AnalyzerTest extends TestCase
                 return $this->name;
             }
 
-            public function check(DOMXPath $xpath): Outcome
+            public function check(PageContext $page): Outcome
             {
                 return new Outcome($this->status, $this->message);
             }

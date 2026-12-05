@@ -26,6 +26,7 @@ final class ConsoleView implements ViewInterface
         $lines = [
             '',
             'SEO audit: ' . OutputSanitizer::printable($report->url),
+            ...$this->redirectLines($report),
             '',
             ...$this->resultLines($report->results),
             '',
@@ -34,6 +35,16 @@ final class ConsoleView implements ViewInterface
         ];
 
         return implode(PHP_EOL, $lines);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function redirectLines(AuditReport $report): array
+    {
+        return $report->wasRedirected()
+            ? ['Redirected from: ' . OutputSanitizer::printable((string) $report->requestedUrl)]
+            : [];
     }
 
     public function renderError(string $url, string $message): string

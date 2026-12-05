@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Tests;
 
 use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
+use Aratornv1\SeoChecker\Models\FetchedPage;
 use Aratornv1\SeoChecker\Models\Outcome;
 use Aratornv1\SeoChecker\Models\Status;
 use Aratornv1\SeoChecker\Services\Analyzer;
@@ -79,9 +80,9 @@ final class FullAuditTest extends TestCase
             {
             }
 
-            public function fetch(string $url): string
+            public function fetch(string $url): FetchedPage
             {
-                return $this->html;
+                return new FetchedPage($url, $this->html);
             }
         };
 
