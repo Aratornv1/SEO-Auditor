@@ -23,7 +23,10 @@ final class UrlValidator
 
         $scheme = parse_url($url, PHP_URL_SCHEME);
         if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)) {
-            throw new FetchException(sprintf('Unsupported URL scheme: %s (http or https is required)', Text::shorten($url)));
+            throw new FetchException(sprintf(
+                'Unsupported URL scheme: %s (http or https is required)',
+                Text::shorten($url),
+            ));
         }
 
         if (parse_url($url, PHP_URL_HOST) === null) {

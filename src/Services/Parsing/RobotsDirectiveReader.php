@@ -9,7 +9,12 @@ use DOMXPath;
 final class RobotsDirectiveReader
 {
     private const META_NAMES = ['robots', 'googlebot'];
-    private const DIRECTIVES_WITH_VALUE = ['unavailable_after', 'max-snippet', 'max-image-preview', 'max-video-preview'];
+    private const DIRECTIVES_WITH_VALUE = [
+        'unavailable_after',
+        'max-snippet',
+        'max-image-preview',
+        'max-video-preview',
+    ];
 
     public function __construct(
         private readonly MetaTagReader $meta = new MetaTagReader(),

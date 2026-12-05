@@ -39,7 +39,9 @@ final class RobotsMetaRule implements RuleInterface
         }
 
         if ($fromMeta === [] && $fromHeader === []) {
-            return Outcome::success('No indexing restrictions (nothing applies in meta robots or X-Robots-Tag, so the default is used)');
+            return Outcome::success(
+                'No indexing restrictions (nothing applies in meta robots or X-Robots-Tag, so the default is used)'
+            );
         }
 
         return Outcome::success('The page can be indexed');
