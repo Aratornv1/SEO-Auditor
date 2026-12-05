@@ -6,10 +6,10 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Support\LengthCheck;
 use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\XPathHelper;
-use DOMXPath;
 
 final class TitleRule implements RuleInterface
 {
@@ -24,8 +24,10 @@ final class TitleRule implements RuleInterface
         return 'Title';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $titles = XPathHelper::elements($xpath, '//head/title');
 
         if ($titles === []) {

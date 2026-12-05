@@ -21,6 +21,25 @@ switch ($path) {
         header('Location: http://169.254.169.254/latest/meta-data', true, 302);
         break;
 
+    case '/redirect-to-noindex':
+        header('X-Robots-Tag: nofollow');
+        header('Location: /noindex-header', true, 302);
+        break;
+
+    case '/noindex-header':
+        header('Content-Type: text/html');
+        header('X-Robots-Tag: noindex');
+        echo '<html><head><title>Hidden page</title></head></html>';
+        break;
+
+    case '/redirect-to-big':
+        header('Location: /big', true, 302);
+        break;
+
+    case '/redirect-to-closed-port':
+        header('Location: http://127.0.0.1:1/', true, 302);
+        break;
+
     case '/redirect-to-file':
         header('Location: file:///etc/passwd', true, 302);
         break;

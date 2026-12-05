@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\MetaTagReader;
 use Aratornv1\SeoChecker\Services\Support\Text;
-use DOMXPath;
 
 final class OpenGraphRule implements RuleInterface
 {
@@ -24,8 +24,10 @@ final class OpenGraphRule implements RuleInterface
         return 'Open Graph';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $values = [];
         $missing = [];
 

@@ -20,6 +20,11 @@ final class Url
         return preg_match('#^\s*(?:[a-z][a-z0-9+.-]*:[/\\\\]*)?[^/?\#]*@#i', $url) === 1;
     }
 
+    public static function withoutCredentials(string $url): string
+    {
+        return (string) preg_replace('#^([a-z][a-z0-9+.-]*://)[^/?\#]*@#i', '$1', $url);
+    }
+
     public static function normalize(string $url): string
     {
         $parts = parse_url($url);

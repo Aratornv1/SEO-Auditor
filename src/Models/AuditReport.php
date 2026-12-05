@@ -12,6 +12,12 @@ final readonly class AuditReport
     public function __construct(
         public string $url,
         public array $results,
+        public ?string $requestedUrl = null,
     ) {
+    }
+
+    public function wasRedirected(): bool
+    {
+        return $this->requestedUrl !== null && $this->requestedUrl !== $this->url;
     }
 }

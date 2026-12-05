@@ -9,8 +9,8 @@ use Aratornv1\SeoChecker\Interfaces\HtmlProviderInterface;
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\AuditReport;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Validation\DocumentLimitValidator;
-use DOMXPath;
 use Throwable;
 
 final class Analyzer
@@ -37,25 +37,31 @@ final class Analyzer
      */
     public function analyze(string $url): AuditReport
     {
-        $html = $this->htmlProvider->fetch($url);
-        $this->documentLimits->assertCanBeParsed($url, $html);
-        $xpath = $this->xpathFactory->create($html);
+        $fetched = $this->htmlProvider->fetch($url);
+
+        try {
+            $this->documentLimits->assertCanBeParsed($fetched->url, $fetched->html);
+        } catch (FetchException $exception) {
+            throw $exception->afterRedirect($url, $fetched->url);
+        }
+
+        $page = new PageContext($fetched->url, $this->xpathFactory->create($fetched->html), $fetched->headers, $url);
 
         $results = [];
         foreach ($this->rules as $rule) {
-            $results[] = $this->runRule($rule, $xpath);
+            $results[] = $this->runRule($rule, $page);
         }
 
-        return new AuditReport($url, $results);
+        return new AuditReport($page->url, $results, $url);
     }
 
-    private function runRule(RuleInterface $rule, DOMXPath $xpath): Outcome
+    private function runRule(RuleInterface $rule, PageContext $page): Outcome
     {
         $name = $rule::class;
 
         try {
             $name = $rule->getName();
-            $outcome = $rule->check($xpath);
+            $outcome = $rule->check($page);
         } catch (Throwable $exception) {
             $outcome = Outcome::error('The rule failed with an error: ' . $exception->getMessage());
         }

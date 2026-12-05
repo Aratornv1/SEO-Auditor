@@ -30,7 +30,7 @@ final class PageFetcherTest extends TestCase
 
     public function testFetchesHtml(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/ok'));
+        $html = $this->fetcher()->fetch(self::$server->url('/ok'))->html;
 
         self::assertStringContainsString('<title>Fixture page</title>', $html);
         self::assertStringContainsString('Привіт', $html);
@@ -38,21 +38,21 @@ final class PageFetcherTest extends TestCase
 
     public function testFollowsRedirects(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/redirect'));
+        $html = $this->fetcher()->fetch(self::$server->url('/redirect'))->html;
 
         self::assertStringContainsString('Fixture page', $html);
     }
 
     public function testDecodesCompressedResponse(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/gzip'));
+        $html = $this->fetcher()->fetch(self::$server->url('/gzip'))->html;
 
         self::assertStringContainsString('Compressed page', $html);
     }
 
     public function testToleratesMissingContentType(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/no-content-type'));
+        $html = $this->fetcher()->fetch(self::$server->url('/no-content-type'))->html;
 
         self::assertStringContainsString('No content type', $html);
     }
@@ -119,6 +119,22 @@ final class PageFetcherTest extends TestCase
         $this->fetcher(timeout: 2)->fetch('http://127.0.0.1:1/');
     }
 
+    public function testAnOversizedPageAfterARedirectNamesBothAddresses(): void
+    {
+        $this->expectException(FetchException::class);
+        $this->expectExceptionMessageMatches('~/big exceeds the size limit .*redirected from \S+/redirect-to-big~');
+
+        $this->fetcher(maxBytes: 5_000)->fetch(self::$server->url('/redirect-to-big'));
+    }
+
+    public function testAConnectionFailureAfterARedirectNamesBothAddresses(): void
+    {
+        $this->expectException(FetchException::class);
+        $this->expectExceptionMessageMatches('~Could not download http://127\.0\.0\.1:1/.*redirected from \S+/redirect-to-closed-port~s');
+
+        $this->fetcher(timeout: 2)->fetch(self::$server->url('/redirect-to-closed-port'));
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -141,7 +157,7 @@ final class PageFetcherTest extends TestCase
 
     public function testConvertsWindows1251ToUtf8ByHttpHeader(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/cp1251-header'));
+        $html = $this->fetcher()->fetch(self::$server->url('/cp1251-header'))->html;
 
         self::assertStringContainsString('Привіт, світе — тестова сторінка', $html);
         self::assertTrue(mb_check_encoding($html, 'UTF-8'));
@@ -149,7 +165,7 @@ final class PageFetcherTest extends TestCase
 
     public function testConvertsWindows1251ToUtf8ByMetaTag(): void
     {
-        $html = $this->fetcher()->fetch(self::$server->url('/cp1251-meta'));
+        $html = $this->fetcher()->fetch(self::$server->url('/cp1251-meta'))->html;
 
         self::assertStringContainsString('Привіт, світе — тестова сторінка', $html);
 

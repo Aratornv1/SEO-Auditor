@@ -6,9 +6,9 @@ namespace Aratornv1\SeoChecker\Services\Rules;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
+use Aratornv1\SeoChecker\Models\PageContext;
 use Aratornv1\SeoChecker\Services\Parsing\WordCounter;
 use Aratornv1\SeoChecker\Services\Support\Text;
-use DOMXPath;
 
 final class WordCountRule implements RuleInterface
 {
@@ -23,8 +23,10 @@ final class WordCountRule implements RuleInterface
         return 'Word count';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
+        $xpath = $page->xpath;
+
         $count = $this->counter->count($xpath);
 
         if ($count < $this->minWords) {

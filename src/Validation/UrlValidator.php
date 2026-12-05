@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aratornv1\SeoChecker\Validation;
 
 use Aratornv1\SeoChecker\Exception\FetchException;
+use Aratornv1\SeoChecker\Services\Support\Text;
 use Aratornv1\SeoChecker\Services\Support\Url;
 
 final class UrlValidator
@@ -22,11 +23,11 @@ final class UrlValidator
 
         $scheme = parse_url($url, PHP_URL_SCHEME);
         if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)) {
-            throw new FetchException(sprintf('Unsupported URL scheme: %s (http or https is required)', $url));
+            throw new FetchException(sprintf('Unsupported URL scheme: %s (http or https is required)', Text::shorten($url)));
         }
 
         if (parse_url($url, PHP_URL_HOST) === null) {
-            throw new FetchException(sprintf('Invalid URL: %s', $url));
+            throw new FetchException(sprintf('Invalid URL: %s', Text::shorten($url)));
         }
     }
 }
