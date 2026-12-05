@@ -10,7 +10,7 @@ The architecture is extensible through the **Strategy** pattern: every check is 
 
 - PHP `^8.5`
 - `dom` and `mbstring` extensions
-- `curl` extension (recommended; PHP streams are used without it)
+- `curl` extension
 - Composer 2
 
 ## Installation
@@ -111,7 +111,7 @@ src/
     ├── Analyzer.php        core: addRule(), HTML loading, running the rules
     ├── XPathFactory.php    HTML → DOMXPath
     ├── Cli/                one command line run: Cli, ArgumentParser, ParsedArguments, AnalyzerFactory, ExitCodeResolver, OutOfMemoryGuard
-    ├── Http/               PageFetcherFactory, PageFetcher, CurlTransport, StreamTransport, Charset, CharsetDetector, HttpHeaders
+    ├── Http/               PageFetcherFactory, PageFetcher, CurlTransport, PublicNetworkPolicy, Charset, CharsetDetector
     ├── Parsing/            read data from the DOM or an attribute, without judging it
     ├── Rules/              one class per check, plus the DefaultRules and ExtraRules sets
     └── Support/            small shared helpers: Text, OutputSanitizer, Url, ExampleList, LengthCheck, XPathHelper
@@ -119,7 +119,7 @@ src/
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
-- `PageFetcher` coordinates a download: `UrlValidator`, the `TransportInterface` it receives in the constructor (**Strategy**: `CurlTransport` or `StreamTransport`), `ResponseValidator`, then `Charset`. A new transport is a new `TransportInterface` class. `PageFetcherFactory` builds a ready fetcher and picks the transport: cURL when the extension is loaded and PHP streams otherwise. The transport settings (timeout, user agent, size limit, maximum redirects) are constructor arguments of the transport.
+- `PageFetcher` coordinates a download: `UrlValidator`, the `TransportInterface` it receives in the constructor (**Strategy**: `CurlTransport`, or your own), `ResponseValidator`, then `Charset`. A new transport is a new `TransportInterface` class. `PageFetcherFactory` builds a ready fetcher with the cURL transport. The transport settings (timeout, user agent, size limit, maximum redirects) are constructor arguments of the transport.
 - `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
 - `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns an `AuditReport`: the URL and the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).
@@ -135,7 +135,8 @@ use Aratornv1\SeoChecker\Services\Http\PageFetcherFactory;
 use Aratornv1\SeoChecker\Services\Rules\DefaultRules;
 use Aratornv1\SeoChecker\Services\Rules\TitleRule;
 
-// Picks cURL, or PHP streams if the curl extension is not installed.
+// Downloads with cURL. For addresses from untrusted users pass a network policy:
+// (new PageFetcherFactory())->create(ByteSize::default(), 10, new PublicNetworkPolicy())
 $analyzer = new Analyzer((new PageFetcherFactory())->create(ByteSize::default()));
 
 // Either only the rules you need, with your own thresholds:
@@ -206,10 +207,10 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 
 ## How a page is loaded
 
-`PageFetcher` (with `CurlTransport` or `StreamTransport`) fetches the HTML by URL and returns it already in UTF-8:
+`PageFetcher` (with `CurlTransport`) fetches the HTML by URL and returns it already in UTF-8:
 
 - only `http` and `https` are supported; redirects (up to 5) are followed, and a redirect to `file://` or `ftp://` is forbidden;
-- the total time limit per request is 10 s (the same for cURL and for the PHP streams fallback);
+- the total time limit per request is 10 s, including redirects and response headers;
 - the response must be an HTML page: `text/html` and `application/xhtml+xml` are accepted, while SVG, RSS/Atom, and other XML types are rejected with an explanation (a missing `Content-Type` is allowed);
 - the status must be 2xx, while 4xx, 5xx, and an unfinished redirect produce a clear error;
 - the encoding is detected from the BOM, the `Content-Type` header, and the `<meta charset>` tag, so sites in `windows-1251`, `KOI8-R`, and `ISO-8859-x` are read correctly. Only text encodings are accepted: a declared `BASE64`, `UUENCODE` or similar value is ignored, as is a `utf-16`/`utf-32` claim made only in `<meta>`, and a page that is empty after decoding is reported as an empty response.
@@ -223,9 +224,8 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 - `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.
 - The rules don't evaluate content quality, speed, or external links.
-- **No SSRF protection.** Any HTTP(S) address is requested, including loopback, private network and cloud metadata addresses, and a public page can redirect to one. This is intended for auditing local sites from the command line. Do not pass addresses from untrusted users to the package, for example in a web service, without your own network restrictions.
+- **SSRF.** The command line requests any HTTP(S) address, including loopback, private network and cloud metadata addresses, so that local sites can be audited. Code that accepts addresses from untrusted users must pass `PublicNetworkPolicy` to `PageFetcherFactory::create()`: it refuses non-public addresses, follows redirects itself and checks every hop, connects only to the checked addresses and ignores proxy settings. The time spent resolving host names is not interrupted by the time limit.
 - Redirects from `https://` to `http://` are followed, and the report shows the address you entered, not the final one.
-- Without the `curl` extension the time limit does not cover redirects and response headers as a whole: a server that sends headers slowly can keep a request open longer than the limit.
 
 ## Tests
 
