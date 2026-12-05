@@ -12,7 +12,7 @@ use Aratornv1\SeoChecker\Validation\SizeLimitValidator;
 
 final class PageFetcherFactory
 {
-    private const USER_AGENT = 'seo-checker/4.0 (+https://github.com/Aratornv1/SEO-Auditor)';
+    private const USER_AGENT = 'seo-checker/5.0 (+https://github.com/Aratornv1/SEO-Auditor)';
 
     public function create(
         ByteSize $maxSize,
