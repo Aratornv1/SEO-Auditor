@@ -93,7 +93,7 @@ php bin/seo-check --format=json example.com | jq '.results[] | select(.status ==
 {"url":"https://example.com","results":[{"rule":"Title","status":"warning","message":"Title is too short (4 characters, recommended 30–60)"}, ...]}
 ```
 
-If the page cannot be downloaded, stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error during the audit uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) use the same shape with an empty `url`. Plain text on stderr is used only for an unexpected error that happens outside the audit or while the JSON output is being written.
+`url` is the address of the analyzed page. After a redirect it is the final address, and `requestedUrl` holds the one you entered. If the page cannot be downloaded, `url` is the address you entered, and after a redirect the message names both addresses. Stdout still contains JSON: `{"url":"https://example.com","error":"..."}`. An unexpected internal error during the audit uses the same shape. The exit codes are the same as in text mode. Argument errors (unknown option, bad value) use the same shape with an empty `url`. Plain text on stderr is used only for an unexpected error that happens outside the audit or while the JSON output is being written.
 
 ## Architecture
 
@@ -103,7 +103,7 @@ Every class has a single responsibility, and each folder is one layer:
 bin/seo-check        entry point: autoloader, terminal setup, help text
 src/
 ├── Interfaces/      all contracts: RuleInterface, HtmlProviderInterface, TransportInterface, ViewInterface
-├── Models/          data objects: Outcome, Status, AuditReport, StatusSummary, OutputFormat, ByteSize, ViewportSettings, CliOptions, HttpResponse, ExitCode
+├── Models/          data objects: Outcome, Status, AuditReport, StatusSummary, OutputFormat, ByteSize, ViewportSettings, CliOptions, HttpResponse, FetchedPage, PageContext, ExitCode
 ├── Exception/       FetchException, UsageException
 ├── Validation/      checks of input: UrlValidator, ResponseValidator, SizeLimitValidator, DocumentLimitValidator, OptionValidator
 ├── View/            all rendering: ConsoleView (terminal), JsonView (--format=json), ViewFactory
@@ -119,9 +119,9 @@ src/
 
 - Parsers collect data (links, directives, words), and rules only decide whether it is a `success`, `warning` or `error`.
 - Views only format. Both implement `ViewInterface`, so a new output format is a new class plus one line in `ViewFactory`.
-- `PageFetcher` coordinates a download: `UrlValidator`, the `TransportInterface` it receives in the constructor (**Strategy**: `CurlTransport`, or your own), `ResponseValidator`, then `Charset`. A new transport is a new `TransportInterface` class. `PageFetcherFactory` builds a ready fetcher with the cURL transport. The transport settings (timeout, user agent, size limit, maximum redirects) are constructor arguments of the transport.
-- `RuleInterface::check(DOMXPath $xpath): Outcome` returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
-- `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns an `AuditReport`: the URL and the results in registration order.
+- `PageFetcher` coordinates a download: `UrlValidator`, the `TransportInterface` it receives in the constructor (**Strategy**: `CurlTransport`, or your own), `ResponseValidator`, then `Charset`. A new transport is a new `TransportInterface` class; it puts the final URL and the headers of the last response (lower-case names, each with a list of values) into `HttpResponse`, otherwise the report keeps the requested URL and header checks see nothing. `PageFetcherFactory` builds a ready fetcher with the cURL transport. The transport settings (timeout, user agent, size limit, maximum redirects) are constructor arguments of the transport.
+- `RuleInterface::check(PageContext $page): Outcome` receives the parsed document (`$page->xpath`), the final URL (`$page->url`), the requested one (`$page->requestedUrl`) and the response headers (`$page->headerValues('x-robots-tag')`), and returns a typed `Outcome` (a `Status` and a message). The `Analyzer` returns a copy with the rule name set (`withRuleName()`).
+- `Analyzer::addRule(RuleInterface $rule)` registers a rule. `Analyzer::analyze($url)` returns an `AuditReport`: the final URL, the requested one (`requestedUrl`) and the results in registration order.
 - The core doesn't know any specific rule, so new rules are added without changing it (Open/Closed).
 - A failure in one rule (an exception or a wrong return type) is turned into a result with the `error` status, and the remaining rules keep running. If `getName()` itself fails, the result is named after the rule class.
 - `Analyzer` depends on abstractions (`HtmlProviderInterface`), so tests don't need a network (Dependency Inversion).
@@ -157,7 +157,7 @@ namespace App\Seo;
 
 use Aratornv1\SeoChecker\Interfaces\RuleInterface;
 use Aratornv1\SeoChecker\Models\Outcome;
-use DOMXPath;
+use Aratornv1\SeoChecker\Models\PageContext;
 
 final class AuthorMetaRule implements RuleInterface
 {
@@ -166,9 +166,9 @@ final class AuthorMetaRule implements RuleInterface
         return 'Author meta';
     }
 
-    public function check(DOMXPath $xpath): Outcome
+    public function check(PageContext $page): Outcome
     {
-        $found = $xpath->query('//meta[@name="author"]')->length > 0;
+        $found = $page->xpath->query('//meta[@name="author"]')->length > 0;
 
         return $found
             ? Outcome::success('Author is specified')
@@ -189,12 +189,12 @@ Then register it: `$analyzer->addRule(new AuthorMetaRule());`. `Outcome::success
 | 4 | `HeadingHierarchyRule` | Headings without skipped levels (`h2` → `h4`) | A logical structure helps crawlers understand the content and improves accessibility. Going back up to a higher level (`h4` → `h2`) is not an error. |
 | 5 | `ImageAltRule` | Every `<img>` has an `alt` attribute | `alt` text is indexed for image search and is needed by screen readers. An empty `alt=""` is acceptable for decorative images. If half or more of the images lack `alt` — `error`, otherwise `warning`. |
 | 6 | `CanonicalRule` | `<link rel="canonical">` in `<head>`: present, single, absolute URL (search engines ignore it in `<body>`); matches `og:url` if one is set | Points to the primary version of the page and prevents duplicate-content problems (parameters, UTM, www/non-www). If the same page is named by different addresses, there is no main link: several different canonicals or an empty `href` — `error` (the message lists the addresses), `canonical` and `og:url` pointing to different addresses — `warning`. Host case, a trailing `/`, a `#fragment`, and the default port are not treated as differences. |
-| 7 | `RobotsMetaRule` | No `noindex` (or `none`) in `meta robots` / `googlebot` | An accidentally left `noindex` removes the page from the index entirely, and it is one of the costliest SEO mistakes. `nofollow` gives a `warning`. |
+| 7 | `RobotsMetaRule` | No `noindex` (or `none`) in `meta robots` / `googlebot` or in the `X-Robots-Tag` header | An accidentally left `noindex` removes the page from the index entirely, and it is one of the costliest SEO mistakes. `nofollow` gives a `warning`. |
 | 8 | `ViewportRule` | `<meta name="viewport">` with `width=device-width` | Google indexes sites mobile-first, and without a viewport the page is considered not adapted for mobile. Disabling zoom (`user-scalable=no`) is a `warning` because of accessibility. |
 | 9 | `OpenGraphRule` | `og:title`, `og:description`, `og:image` (absolute URL) are present | Controls how the link looks on social networks and in messengers, which increases clicks and shares. |
 | 10 | `HtmlLangRule` | `lang` attribute on `<html>` with a valid value | Helps determine the content's language and region, and is also needed by screen readers and browser translators. |
 
-All rules work only with the page's DOM, without extra HTTP requests.
+The rules work with the downloaded page (its DOM, final URL and response headers), without extra HTTP requests.
 
 ### Optional rules
 
@@ -202,7 +202,7 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 
 | Rule | What it checks | Why it matters |
 |------|----------------|----------------|
-| `MixedContentRule` | Resources loaded over `http://`: scripts, stylesheets, frames (`error`) and images, video, audio, `srcset` (`warning`). Links (`<a href>`) are not resources and are not checked | On an HTTPS page browsers block insecure scripts and styles, which breaks the page, and warn about insecure images. Rules see only the DOM, not the page URL, so any `http://` resource is reported |
+| `MixedContentRule` | Resources loaded over `http://`: scripts, stylesheets, frames (`error`) and images, video, audio, `srcset` (`warning`). Links (`<a href>`) are not resources and are not checked | On an HTTPS page browsers block insecure scripts and styles, which breaks the page, and warn about insecure images. On a page that is not served over HTTPS the rule reports `success`, because mixed content does not apply; if an `https://` address redirects to `http://`, it reports `warning` |
 | `WordCountRule` | At least 300 words of visible text in `<body>` (configurable: `new WordCountRule(minWords: 500)`). Text in `<script>`, `<style>`, `<noscript>` and `<template>` is not counted | Pages with very little text ("thin content") rarely rank well, because search engines have nothing to understand the topic from |
 
 ## How a page is loaded
@@ -221,11 +221,10 @@ Two more rules are available but are not part of the standard ten. The CLI runs 
 - **Parsing limits.** `Analyzer` rejects a page over 24 MB of HTML (after conversion to UTF-8), a page with more than 1,000,000 `<` and `=` characters in total, and a page three times larger than the free PHP memory. This applies to library use too; pass your own `DocumentLimitValidator` to change the size and markup limits. The markup limit keeps the memory of the parsed tree, which `memory_limit` does not fully count, within a few hundred megabytes; it is not a hard guarantee.
 - **Running out of memory.** The command line accepts at most 8 MB for `--max-size`; the library accepts any size. If PHP still runs out of memory, the command reports it (as JSON with `--format=json`) and exits with code 3. This does not help when the operating system kills the process.
 - The HTML served by the server is analyzed. Pages rendered by client-side JavaScript may show false errors (for example, a missing `<h1>`).
-- `RobotsMetaRule` reads only `<meta name="robots">` and `<meta name="googlebot">`. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
-- Indexing directives from the `X-Robots-Tag` HTTP header are not visible from the HTML, so only `<meta>` is checked.
+- `RobotsMetaRule` reads `<meta name="robots">`, `<meta name="googlebot">` and the `X-Robots-Tag` header. Directives for other bots (`bingbot`, `googlebot-news`) are not taken into account.
 - The rules don't evaluate content quality, speed, or external links.
 - **SSRF.** The command line requests any HTTP(S) address, including loopback, private network and cloud metadata addresses, so that local sites can be audited. Code that accepts addresses from untrusted users must pass `PublicNetworkPolicy` to `PageFetcherFactory::create()`: it refuses non-public addresses, follows redirects itself and checks every hop, connects only to the checked addresses and ignores proxy settings. The time spent resolving host names is not interrupted by the time limit.
-- Redirects from `https://` to `http://` are followed, and the report shows the address you entered, not the final one.
+- Redirects from `https://` to `http://` are followed. The report shows the final address, and only the optional `MixedContentRule` (`--extra-rules`, or `ExtraRules` in code) warns about the downgrade.
 
 ## Tests
 
